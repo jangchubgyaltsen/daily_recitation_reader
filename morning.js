@@ -76,7 +76,10 @@ function render(){
  cur=0;buildStages();paintDots();bind();fitPages();document.fonts?.ready.then(()=>setTimeout(fitPages,50));[400,1200,2500].forEach(t=>setTimeout(fitPages,t));}
 // 百字明这一页：咒轮和全文一屏放下，放不下就把文字整体等比缩小
 document.fonts?.addEventListener('loadingdone',()=>{if(scr)setTimeout(fitPages,30)});
-function fitPages(){if(!scr)return;scr.querySelectorAll('.pg').forEach(pg=>{if(!pg.querySelector('.stage')&&!pg.classList.contains('duo'))return;const txs=[...pg.querySelectorAll('.tx'),...pg.querySelectorAll('.vz.tl')],Z=z=>txs.forEach(t=>t.style.zoom=z);Z(1);const PH=pg.parentElement.clientHeight;
+/* 提速（12-14）：fitPages 一次要逐步试 12 个缩放、每试一次整页重排；打开时会被叫 6–7 次（字体到、定时器、样式到、尺寸变）。
+   页高、页宽、已载入字体、字号都没变时结果一定一样，直接跳过。 */
+function fitKey(pg,txs){const c=getComputedStyle(pg);let n=0;if(document.fonts)for(const f of document.fonts)if(f.status==='loaded')n++;return [pg.parentElement.clientHeight,pg.clientWidth,n,c?c.fontFamily+c.fontSize:''].join('|')}
+function fitPages(){if(!scr||scr.style.visibility==='hidden')return;/* 样式表还没到（扉页藏着）时量出来的都作废，等 ready() 再量 */scr.querySelectorAll('.pg').forEach(pg=>{if(!pg.querySelector('.stage')&&!pg.classList.contains('duo'))return;const txs=[...pg.querySelectorAll('.tx'),...pg.querySelectorAll('.vz.tl')],Z=z=>txs.forEach(t=>t.style.zoom=z);const fk=fitKey(pg,txs);if(pg._fk===fk)return;pg._fk=fk;Z(1);const PH=pg.parentElement.clientHeight;
  if(pg.offsetHeight<=PH+1)return;let lo=.3,hi=1;for(let k=0;k<12;k++){const m=(lo+hi)/2;Z(m);if(pg.offsetHeight<=PH+1)lo=m;else hi=m}Z((Math.floor(lo*1000)/1000-.004).toFixed(3))})}
 function stars(W,H){let h='';const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(7);
  for(let i=0;i<Math.round(W*H/900);i++){const r=rnd()*1.1+.25,x=(rnd()*W).toFixed(1),y=(rnd()*H).toFixed(1),o=(.25+rnd()*.6).toFixed(2);h+=`<circle cx="${x}" cy="${y}" r="${r.toFixed(2)}" fill="#fff" opacity="${o}"/>`;if(rnd()<.12)h+=`<circle cx="${x}" cy="${y}" r="${(3+rnd()*5).toFixed(1)}" fill="url(#sg)"/>`}
@@ -150,19 +153,23 @@ const fs=S.bzF,lh=fs*1.7,lw=fs*1.3,Ro=R0*S.bzR1;
    const sc=Math.min(1,.86*space/mw,.9*hl/mh);
    if(sc<1)L.forEach(x=>x.e.style.fontSize=parseFloat(x.e.style.fontSize)*sc+'px')});
   const sd=lt.querySelector('.seed');if(sd&&!flat){const rmin=Math.min(...sp.map(x=>x.r))*R0,lim=rmin*ty*.95,h=sd.offsetHeight-6;if(h>lim)sd.style.fontSize=parseFloat(sd.style.fontSize)*lim/h+'px'}
+  sp.forEach(o=>{o.e.style.opacity=o.dim?.45:1})/* 不变的值只写一次 */;
   return {st,sp,cx,cy,R0,ty,flat};});
+ /* 卡顿修（首页线程 12-14）：只转看得见（及上下各一屏内）的咒轮，翻到别页的不再每帧改几百个字的样式 */
+ io?.disconnect();const pg=scr.querySelector('.pages');if(self.IntersectionObserver&&pg){io=new IntersectionObserver(es=>es.forEach(e=>{const s=stages.find(x=>x.st===e.target);if(s)s.vis=e.isIntersecting}),{root:pg,rootMargin:'100% 0px'});stages.forEach(s=>io.observe(s.st))}
  if(!raf)raf=requestAnimationFrame(tick);}
+let io=null;
 function tick(now){
  if(!host||!host.isConnected){raf=0;return}
  raf=requestAnimationFrame(tick);
  const dt=Math.min(.1,(now-last)/1000);last=now;
  const rot=-(now-t0)/1000/S.spd*Math.PI*2; // 从上看顺时针：正前方的字往左走
- stages.forEach(s=>{if(!s.st.isConnected)return;
+ stages.forEach(s=>{if(!s.st.isConnected||s.vis===false)return;
   s.sp.forEach(o=>{const th=(o.dir||1)*rot+o.a,r=s.R0*o.r,x=Math.sin(th)*r,c=Math.cos(th);let tr,z;
    if(s.flat){tr=`translate(${s.cx+x}px,${s.cy+c*r}px) translate(-50%,-50%) rotate(${-th}rad)`;z=1}
    // 立体：正反面一样亮；宽度按 cos 连续变化（转到侧面变窄、背面自然成反字），不跳
    else{const sc=1+.14*c;tr=`translate(${s.cx+x}px,${s.cy+c*r*s.ty}px) translate(-50%,-100%) scale(${(sc*c).toFixed(4)},${sc.toFixed(4)})`;z=Math.round(500+c*400)}
-   o.e.style.transform=tr;o.e.style.opacity=o.dim?.45:1;o.e.style.zIndex=z;});});
+   o.e.style.transform=tr;o.e.style.zIndex=z;});});
  if(play.on)stepPlay(dt);}
 function stepPlay(dt){
  const p=L[cur];if(!p){stop();return}
@@ -197,12 +204,19 @@ function bind(){
   cntv[i]=Math.min(n,(cntv[i]||0)+1);paintDots();if(cntv[i]===n)setTimeout(()=>go(cur+1),400)});}
 function vars(){const R=scr.style;R.setProperty('--bos',S.bos+'px');R.setProperty('--phs',S.phs+'px');R.setProperty('--ut',S.ut+'s');R.setProperty('--sh',S.sh+'px');R.setProperty('--sh3',S.sh3+'px')}
 let ro=null,lastW3=null;
-function close(){if(!host)return;stop();if(raf){cancelAnimationFrame(raf);raf=0}ro?.disconnect();ro=null;host?.remove();host=root=scr=null;stages=[]}
-function open(){const app=document.getElementById('app');if(!app||host)return;
+function close(){unpre();if(!host)return;stop();if(raf){cancelAnimationFrame(raf);raf=0}ro?.disconnect();ro=null;io?.disconnect();io=null;host?.remove();host=root=scr=null;stages=[]}
+/* 闪动修（首页线程 12-14）：Shadow DOM 里的 <link> 是异步载入的，样式到之前扉页是没样式的字、底下首页透出来。
+   样式没到时扉页先铺一层纸色、内容先藏着；第一次载入后把样式文字记下来，之后再打开（设置里「再看一次」）直接同步套上，不再闪 */
+let CSS=null;const unpre=()=>document.documentElement.classList.remove('mkpre');
+function open(){const app=document.getElementById('app');if(!app||host){unpre();return}
  host=document.createElement('div');host.id='mkhost';host.style.cssText='position:absolute;inset:0;z-index:2147483000';
  root=host.attachShadow({mode:'open'});
- const ln=document.createElement('link');ln.rel='stylesheet';ln.href='morning.css';ln.onload=()=>{if(lastW3!==wide3()){lastW3=wide3();render()}else{buildStages();fitPages()}};root.appendChild(ln);
- scr=document.createElement('div');scr.className='scr';root.appendChild(scr);app.appendChild(host);vars();lastW3=wide3();render();
+ if(CSS!=null){const st=document.createElement('style');st.textContent=CSS;root.appendChild(st)}
+ else{host.style.background='#efe4c9';const ln=document.createElement('link');ln.rel='stylesheet';ln.href='morning.css';const h0=host;let rdy=0;const ready=()=>{if(rdy||h0!==host||!scr||!ln.sheet)return;rdy=1;try{CSS=[...ln.sheet.cssRules].map(r=>r.cssText).join('\n')}catch(e){}host.style.background='';scr.style.visibility='';
+  /* 先让套好样式的第一页画出来（第一页没有咒轮）；底下首页取消隐藏、量咒轮、缩字放到下一轮，跟原来 load 之后再排一样 */setTimeout(()=>{unpre();if(h0!==host||!scr)return;if(lastW3!==wide3()){lastW3=wide3();render()}else{buildStages();fitPages()}},0)};
+  /* 样式表一解析好（ln.sheet 有了）就露出，不等 load 事件（它常要晚近一秒） */const chk=()=>{if(rdy||h0!==host)return;if(ln.sheet)ready();else requestAnimationFrame(chk)};requestAnimationFrame(chk);
+  ln.onload=()=>{if(!rdy){ready();return}/* 跟原来一样：load 之后（字体可能也到了）再量一遍咒轮 */if(h0!==host||!scr)return;if(lastW3!==wide3()){lastW3=wide3();render()}else{buildStages();fitPages()}};ln.onerror=()=>{if(h0!==host||!scr)return;host.style.background='';scr.style.visibility='';unpre()};root.appendChild(ln)}
+ scr=document.createElement('div');scr.className='scr';if(CSS==null)scr.style.visibility='hidden';root.appendChild(scr);app.appendChild(host);vars();lastW3=wide3();render();if(CSS!=null)unpre();
  // 跨过宽屏界线（转 iPad、拉窗口）时重排：三咒并排 ↔ 一咒一页
  ro=new ResizeObserver(()=>{if(!scr)return;const w=wide3();if(w!==lastW3){lastW3=w;stop();render()}else{buildStages();fitPages()}});ro.observe(host)}
 self.mkMorning={open,close,seen,reset:()=>{try{localStorage.removeItem('mk.read')}catch(e){}}};
@@ -214,6 +228,6 @@ function addRow(){if(!pn||pn.querySelector('.mkrw'))return;const hd=pn.querySele
 if(pn){new MutationObserver(addRow).observe(pn,{childList:true});addRow()}
 // 原型顶栏加「↺ 扉页」：清掉今天读过的记号并马上打开（w 12-13，演示用，正式版删）
 const sw=document.getElementById('sw');if(sw&&!document.getElementById('mkrst')){const b=document.createElement('button');b.id='mkrst';b.type='button';b.textContent='↺ 扉页';b.style.cssText='flex:none;background:none;border:1px solid #6a625a;color:#e8dcc4;border-radius:16px;padding:5px 12px;font-size:13px;cursor:pointer;margin-left:8px;white-space:nowrap';b.title='重新显示早课扉页';b.onclick=()=>{try{localStorage.removeItem('mk.read')}catch(e){}close();open()};const rot=document.getElementById('rot');rot?sw.insertBefore(b,rot):sw.appendChild(b)}
-const go0=()=>{if(!seen())open()};
+const go0=()=>{if(!seen())open();else unpre()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go0);else go0();
 })();

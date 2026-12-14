@@ -11,9 +11,10 @@
   audio/sfx/bowl.mp3（安住结束钵声）
 """
 import hashlib, json, os, re, shutil, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 P = '/mnt/project-files'
-ST = P + '/redesign/styles'
+ST = os.environ.get('ST', P + '/redesign/styles')  # 可指向别的原型副本（测试用）
 PR = P + '/redesign/proto'
 OUT = sys.argv[1]
 
@@ -101,7 +102,7 @@ html,body{background:#efe3c9}
     s = sub1(s, '<script src="zl.js"></script>', '<script>' + mig + '</script>\n<script src="zl.js"></script>', 'mig')
 
     # 离线：注册 service worker
-    s = s.replace('</body>', '''<script>(()=>{const A=document.getElementById('app');if(!A)return;const sync=()=>{const c=getComputedStyle(A).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)')document.documentElement.style.background=document.body.style.background=c};sync();addEventListener('click',()=>setTimeout(sync,80),true);new MutationObserver(sync).observe(A,{attributes:true})})()</script>
+    s = s.replace('</body>', '''<script>/* body 底色跟 #app 同步（灵动岛那条）。12-14 提速：#app 属性一变就 getComputedStyle 会逼浏览器当场重算整页样式，改成攒到下一帧只读一次 */(()=>{const A=document.getElementById('app');if(!A)return;let q=0;const sync=()=>{q=0;const c=getComputedStyle(A).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)'&&c!==sync.c){sync.c=c;document.documentElement.style.background=document.body.style.background=c}};const later=()=>{if(!q){q=1;requestAnimationFrame(sync)}};sync();addEventListener('click',()=>setTimeout(later,80),true);new MutationObserver(later).observe(A,{attributes:true})})()</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>''', 1)
     assert 'fonts.googleapis' not in s and 'PREVIEW_DATE' not in s 
@@ -151,6 +152,9 @@ def main():
         'icons': [{'src': 'icon-180.png', 'sizes': '180x180', 'type': 'image/png'},
                   {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png'}]},
         ensure_ascii=False, indent=1))
+
+    import optimize
+    optimize.run(OUT, files)
 
     shell = [f for f in files if not f.startswith('assets/')]
     h = hashlib.sha1()
