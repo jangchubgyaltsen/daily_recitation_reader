@@ -58,6 +58,8 @@ def build_html():
 #app{width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important}
 #app::before,#app::after{content:none!important}
 #sw,#plan,#rot{display:none!important}
+/* w 12-14：iOS 26 Safari 灵动岛那一条按 body 底色上色——跟 #app 底色同步 */
+html,body{background:#efe3c9}
 </style>''', 'gf2')
     s = subre(s, r'<title>[^<]*</title>', '''<title>藏汉课诵</title>
 <meta name="description" content="喇荣课诵藏汉对照阅读器：藏文、意义、音译、汉文逐词对齐，可听念诵录音。">
@@ -99,7 +101,8 @@ def build_html():
     s = sub1(s, '<script src="zl.js"></script>', '<script>' + mig + '</script>\n<script src="zl.js"></script>', 'mig')
 
     # 离线：注册 service worker
-    s = s.replace('</body>', '''<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+    s = s.replace('</body>', '''<script>(()=>{const A=document.getElementById('app');if(!A)return;const sync=()=>{const c=getComputedStyle(A).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)')document.documentElement.style.background=document.body.style.background=c};sync();addEventListener('click',()=>setTimeout(sync,80),true);new MutationObserver(sync).observe(A,{attributes:true})})()</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>''', 1)
     assert 'fonts.googleapis' not in s and 'PREVIEW_DATE' not in s 
     return s
