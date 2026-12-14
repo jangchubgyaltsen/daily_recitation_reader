@@ -3474,7 +3474,11 @@ const qWide=()=>qBig()&&APP.clientWidth>=APP.clientHeight*1.15;const qStk=()=>qB
 document.addEventListener('keydown',e=>{if(!S.ced||!$('#qarc'))return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;if(e.metaKey||e.ctrlKey||e.altKey)return;
  const k=e.key;if(k==='ArrowUp'||k==='ArrowDown'){const d=k==='ArrowUp'?-1:1;e.preventDefault();if(Q.in){const I=Q.in;if(!I.rows)return;qInGo(Math.max(0,Math.min(I.rows.length-1,Math.round(I.pos)+d)))}else{const E=S.ced;if(!E.items.length)return;const t=Math.round(Q.goT!=null&&!Q.settled?Q.goT:E.pos)+d;qGo(qLoop()?t:Math.max(0,Math.min(E.items.length-1,t)))}return}
  if(k==='ArrowLeft'||k==='ArrowRight'){const w=$('#qwh');if(!w||!S.ced.items.length)return;e.preventDefault();w.scrollBy({top:(k==='ArrowRight'?1:-1)*QWH,behavior:'smooth'})}});
-function qWideMark(){const s=$('#sheet');if(!s)return;const w=APP.clientWidth;s.classList.toggle('qw',qWide());s.classList.toggle('qwl',qWide()&&w>=1000);s.classList.toggle('qtall',qStk());if(!self.ResizeObserver||qWideMark._ro)return;let lw=w,tm=0;qWideMark._ro=new ResizeObserver(()=>{if(!S.ced)return;const nw=APP.clientWidth,nh=APP.clientHeight;if(nw===lw&&nh===qWideMark._h)return;lw=nw;qWideMark._h=nh;clearTimeout(tm);tm=setTimeout(()=>{if(!S.ced||Q.in||Q.drag)return;cbEdRender()},180)});qWideMark._h=APP.clientHeight;qWideMark._ro.observe(APP)}
+const qMode=()=>qWide()?'w':qStk()?'t':qBig()?'b':'p';
+function qWideMark(){const s=$('#sheet');if(!s)return;const w=APP.clientWidth;s.classList.toggle('qw',qWide());s.classList.toggle('qwl',qWide()&&w>=1000);s.classList.toggle('qtall',qStk());if(!self.ResizeObserver||qWideMark._ro)return;let lw=w,tm=0;let lm=qMode();qWideMark._ro=new ResizeObserver(()=>{if(!S.ced)return;const nw=APP.clientWidth,nh=APP.clientHeight;if(nw===lw&&nh===qWideMark._h)return;const dh=Math.abs(nh-(qWideMark._h||nh)),m=qMode();
+  /* w 12-14（iPhone）：Safari 地址栏伸缩只让高度变一点，以前也整页重画（字云重新长、签弧跳一下）→ 宽度和版式都没变、高度只差一点时，只按新高度把签弧重新摆好 */
+  if(nw===lw&&m===lm&&dh<160){qWideMark._h=nh;cancelAnimationFrame(qWideMark._r);qWideMark._r=requestAnimationFrame(()=>{if(!S.ced||!$('#qarc'))return;qBar();qLayout();qCtl()});return}
+  lw=nw;lm=m;qWideMark._h=nh;clearTimeout(tm);tm=setTimeout(()=>{if(!S.ced||Q.in||Q.drag)return;cbEdRender()},180)});qWideMark._h=APP.clientHeight;qWideMark._ro.observe(APP)}
 function cbEdit(key,o={}){const c=key&&comboOf(key);
  S.ced=c?{key,name:c.name,cl:CCOL[key]||c.cl||CB_COLORS[0],when:cbWhen(c),sp:[...(c.sp||[])],items:(()=>{const ids=c.items.filter(id=>T[id]),ks=cbKeys(ids);return ids.map((id,j)=>{const k=ks[j];return {id,n:(c.rep&&c.rep[k])||1,ins:c.ins&&c.ins[k]?c.ins[k].map(v=>({...v})):undefined,sec:c.sec&&c.sec[k]?{...c.sec[k]}:undefined}})})(),isNew:false}
   :{key:null,name:'',cl:CB_COLORS[COMBOS.length%CB_COLORS.length],when:'',items:(o.add?[{id:o.add,n:1}]:[]),isNew:true};
@@ -3601,7 +3605,7 @@ function qCloudLay(){const el=$('#qcl');if(!el)return;const cw=el.querySelector(
   const o2=20-minX;cw.style.width=(W0*3+40)+'px';cw.style.height=H+'px';
   placed.forEach(p=>{p.b.style.left=(p.x+o2-p.w/2+W0)+'px';p.b.style.top=(H/2+p.y-p.h/2)+'px';[0,2].forEach(k=>{const c=p.b.cloneNode(true);c.style.left=(p.x+o2-p.w/2+k*W0)+'px';c.classList.add('qdup');cw.appendChild(c)})});
   el._TW=W0;el.scrollLeft=o2+W0-el.clientWidth/2;
-  if(!el._loop){el._loop=1;el.addEventListener('scroll',()=>{const T=el._TW;if(!T)return;const x=el.scrollLeft;if(x<T*.5)el.scrollLeft=x+T;else if(x>=T*1.5)el.scrollLeft=x-T},{passive:true})}
+  if(!el._loop){el._loop=1;let lt=0;const wrap=()=>{const T=el._TW;if(!T)return;const x=el.scrollLeft;if(x<T*.5)el.scrollLeft=x+T;else if(x>=T*1.5)el.scrollLeft=x-T};/* w 12-14（iPhone）：惯性滑动途中改 scrollLeft 会把惯性打断、闪一下（像在加载）→ 只在快撞到真边时才接回，平时等停下再接 */el.addEventListener('scroll',()=>{const T=el._TW;if(!T)return;const x=el.scrollLeft,mx=el.scrollWidth-el.clientWidth;if(x<24||x>mx-24){wrap();return}clearTimeout(lt);lt=setTimeout(wrap,160)},{passive:true})}
   qLR();return}
  cw.style.width=W+'px';cw.style.height=H+'px';placed.forEach(p=>{p.b.style.left=(p.x+ox-p.w/2)+'px';p.b.style.top=(H/2+p.y-p.h/2)+'px'});
  el.scrollLeft=ox-el.clientWidth/2;qLR()}
