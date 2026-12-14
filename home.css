@@ -1,0 +1,131 @@
+/* 首页 中宽 / 宽屏（首页线程负责）。断点按 #app 容器宽度：手机 <600（不动）、中宽 600–999（iPad 竖屏）、宽屏 ≥1000（iPad 横屏、电脑） */
+
+/* 中宽：仍是手机那一栏，居中加宽，月历用日子条；字云和经函轮播照手机那样伸到屏幕两边 */
+@container (min-width:600px) and (max-width:999.98px){
+ #app[data-s=pecha] .hm{max-width:720px;margin:0 auto;padding:28px 32px 70px}
+ #app[data-s=pecha]:not([data-cg="0"]) .hmain>.cvoid{margin-inline:calc((100% - 100cqw)/2)}
+ #app[data-s=pecha] .hmain>.nfr.cov{margin-left:calc((100% - 100cqw)/2)!important;margin-right:calc((100% - 100cqw)/2)!important;padding-left:calc((100cqw - 100%)/2)!important;padding-right:calc((100cqw - 100%)/2)!important}
+}
+
+/* 宽屏（w 12-12 改）：左右各一半。左栏内容：寻经 → 书架（固定书架模式）→ 全部仪轨卡叠（卡叠和侧边竖签贴屏幕左边）；
+   右栏：月历和当日详情左右并排，字云在月历下面（JS 把 .cvoid 挪进 .hside），设置按钮在最下 */
+@container (min-width:1000px){
+ #app[data-s=pecha] .hm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:56px;align-items:start;max-width:1400px;margin:0 auto;padding:30px 44px 70px 40px}
+ #app[data-s=pecha] .hside{grid-column:2;grid-row:1/span 2;position:sticky;top:24px;min-width:0}
+ #app[data-s=pecha] .hmain{grid-column:1;grid-row:1;min-width:0}
+ #app[data-s=pecha] .hc2{grid-column:1;grid-row:2;min-width:0}
+ /* w 12-13：宽屏书架一行三本 */
+ #app[data-s=pecha] .nfr.cov.shelf{grid-template-columns:repeat(3,1fr)}
+ /* 新建组合在宽屏占一格（跟经函一样大的虚线框），不再单占一整行 */
+ #app[data-s=pecha] .nfr.cov.shelf .nfb.nw{grid-column:auto;width:calc(168px*var(--shz,1))!important;height:auto!important;align-self:stretch;justify-self:center;margin:0!important}
+ #app[data-s=pecha] .hmain>#q{margin-top:0!important}
+ /* 月历 + 详情并排 */
+ #app[data-s=pecha] .hside .fx .cg{width:100%;box-sizing:border-box}
+ #app[data-s=pecha] .hside .fx .cg:has(>.cgg){width:100%;display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:0;box-sizing:border-box}
+ #app[data-s=pecha] .hside .fx .cgh,#app[data-s=pecha] .hside .fx .cgg{grid-column:1}
+ #app[data-s=pecha] .hside .fx .cg:has(>.cgg)>.cgf{grid-column:2;grid-row:1/span 9;margin:-6px -8px -8px 10px!important;border-top:0!important;border-left:3px double color-mix(in srgb,var(--acc) 70%,transparent);display:flex!important;flex-direction:column;justify-content:space-between;padding:0 0 12px!important}
+ #app[data-s=pecha] .hside .fx .cgf .dinf{padding:14px 14px 10px}
+ #app[data-s=pecha] .hside .fx .cgf .cgsp{align-self:flex-end;margin-right:10px}
+ /* 字云在右栏，两头淡出 */
+ /* w 12-13：宽屏字云边缘要融进纸色——原来整块 .cvoid 加横向遮罩，会把底色上下外扩的柔边裁成硬线；改成底色层自己上下×左右两道缓动渐隐，签另做左右渐隐 */
+#app[data-s=pecha]:not([data-cg="0"]) .hside>.cvoid{margin:22px -44px 0 -28px}
+/* w 12-13：宽屏字云再高一些、再宽一些（往右伸到屏幕边、往左伸进两栏间空当） */
+#app[data-s=pecha] .hside .cloud{height:290px}
+#app[data-s=pecha]:not([data-cg="0"]) .hside>.cvoid::before{-webkit-mask:linear-gradient(180deg,transparent 0,rgba(0,0,0,.06) 16px,rgba(0,0,0,.22) 32px,rgba(0,0,0,.5) 48px,rgba(0,0,0,.8) 64px,#000 80px,#000 calc(100% - 80px),rgba(0,0,0,.8) calc(100% - 64px),rgba(0,0,0,.5) calc(100% - 48px),rgba(0,0,0,.22) calc(100% - 32px),rgba(0,0,0,.06) calc(100% - 16px),transparent 100%),linear-gradient(90deg,transparent 0,rgba(0,0,0,.08) 4%,rgba(0,0,0,.3) 9%,rgba(0,0,0,.65) 15%,#000 22%,#000 78%,rgba(0,0,0,.65) 85%,rgba(0,0,0,.3) 91%,rgba(0,0,0,.08) 96%,transparent 100%);-webkit-mask-composite:source-in;mask:linear-gradient(180deg,transparent 0,rgba(0,0,0,.06) 16px,rgba(0,0,0,.22) 32px,rgba(0,0,0,.5) 48px,rgba(0,0,0,.8) 64px,#000 80px,#000 calc(100% - 80px),rgba(0,0,0,.8) calc(100% - 64px),rgba(0,0,0,.5) calc(100% - 48px),rgba(0,0,0,.22) calc(100% - 32px),rgba(0,0,0,.06) calc(100% - 16px),transparent 100%),linear-gradient(90deg,transparent 0,rgba(0,0,0,.08) 4%,rgba(0,0,0,.3) 9%,rgba(0,0,0,.65) 15%,#000 22%,#000 78%,rgba(0,0,0,.65) 85%,rgba(0,0,0,.3) 91%,rgba(0,0,0,.08) 96%,transparent 100%);mask-composite:intersect}
+#app[data-s=pecha]:not([data-cg="0"]) .hside>.cvoid>.cloud{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+ /* 全部仪轨卡叠贴屏幕左边：卡离边 18px（同手机），侧边竖签贴边 */
+ #app[data-s=pecha] .hc2>.wallet{margin-left:-22px}
+ /* 「收起」（iPad 横屏、电脑同一位置）：两头圆弧的完整竖键，骑在卡片右边线上（w 12-12：离卡片近，不放空当里） */
+ #app[data-s=pecha] .hm .wcxw{margin-right:-17px}
+ /* 收起键不跟屏幕正中走，停在卡片标题下（滚过去后停在离顶 96px）：切换长短分类时卡片缩高不再把它顶跳 */
+ #app[data-s=pecha] .hm .wcxw{top:96px}
+ #app[data-s=pecha] .hm .wcx{border-radius:17px!important;width:34px!important;height:96px}
+ #app[data-s=pecha] .hm .wcx.tuck{transform:none}
+}
+
+/* 平常日：下一殊胜日倒数（各档通用，手机月历里也显示） */
+#app .dinx{margin-top:8px;padding-top:8px;border-top:1px dotted color-mix(in srgb,var(--gold) 45%,transparent);font-size:12.5px;line-height:1.6;display:flex;flex-direction:column}
+#app .dinx>span:first-child{opacity:.6;font-size:12px}
+#app .dinx em{font-style:normal;color:var(--acc);font-size:14.5px}
+#app .dinx>span:last-child{opacity:.75}
+#app .dinx.dinxs{font-size:11.5px}#app .dinx.dinxs em{font-size:13px}
+
+/* 宽屏：详情竖排（从右往左读），不随首页重画再播滑入动画 */
+@container (min-width:1000px){
+ #app[data-s=pecha] .hside .fx .cgf .dinf{writing-mode:vertical-rl;animation:none;flex:1;min-height:0;padding:14px 10px 8px;display:flex;flex-direction:column;align-items:flex-start;gap:0 4px;letter-spacing:.04em;line-height:1.35;overflow:hidden;max-height:330px}
+ #app[data-s=pecha] .hside .fx .dih{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 4px}
+ #app[data-s=pecha] .hside .fx .dit{padding:8px 2px 6px}
+ #app[data-s=pecha] .hside .fx .dih b{font-size:19px;letter-spacing:.1em}
+ #app[data-s=pecha] .hside .fx .cgg{grid-template-columns:repeat(7,43px)}
+ #app[data-s=pecha] .hside .fx .dih i{font-size:12.5px}
+ #app[data-s=pecha] .hside .fx .dib{margin:0 6px 0 0;padding:0 6px 0 0;line-height:1.35;border-top:0;border-right:1px dotted color-mix(in srgb,var(--gold) 45%,transparent);font-size:15px}
+ #app[data-s=pecha] .hside .fx .dinx{margin:0 6px 0 0;padding:0 6px 0 0;line-height:1.35;border-top:0;border-right:1px dotted color-mix(in srgb,var(--gold) 45%,transparent);font-size:13.5px}
+ #app[data-s=pecha] .hside .fx .dinx em{font-size:15.5px}
+ #app[data-s=pecha] .hside .fx .dinx.dinxs{font-size:12px}#app[data-s=pecha] .hside .fx .dinx.dinxs em{font-size:13px}
+ #app[data-s=pecha] .hside .fx .tcu{text-combine-upright:all;-webkit-text-combine:horizontal;letter-spacing:0}
+ #app[data-s=pecha] .hside .fx .cgf .cgsp{writing-mode:horizontal-tb}
+}
+
+
+/* 组合目录（首页点开经函后的仪轨列表）：经签样式——方角双线框，跟阅读页经签一致；框用组合自己的颜色（w 12-12） */
+#app .kin{border-radius:2px;border:1.5px solid var(--cc);border-top-width:1.5px;outline:1px solid color-mix(in srgb,var(--cc) 55%,transparent);outline-offset:-5px;box-shadow:0 6px 16px -12px rgba(60,20,5,.45);padding:16px 16px 10px}
+#app .kin .kr{border-radius:0}
+
+/* w 12-12：组合目录里安住/持咒缩进小行（只用文字，不加符号；原文咒段淡色） */
+#app .kin .kr.kps{height:34px}
+#app .kin .kr.kps>b{font:500 14px/1.2 Kai,'Ma Shan Zheng',serif;color:color-mix(in srgb,var(--cc,#8e2318) 70%,#3a2a18);padding-left:14px;letter-spacing:.06em}
+#app .kin .kr em,#app .kin .ksl em{all:unset;font:600 12.5px/1 -apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;margin-left:3px;color:var(--cc,#8e2318)}
+#app .kin .kr.kps.cur .kn{width:10px;height:10px;line-height:10px}
+#app .kin .kr.hins{height:auto;min-height:48px;padding-top:12px!important;padding-bottom:8px!important;row-gap:4px}
+#app .kin .kr.hins>.ksb{grid-column:2/4;grid-row:2;display:flex;flex-direction:column;gap:3px;padding-left:14px;min-width:0}
+#app .kin .ksl{font:500 13.5px/1.4 Kai,'Ma Shan Zheng',serif;color:color-mix(in srgb,var(--cc,#8e2318) 70%,#3a2a18);letter-spacing:.05em}
+#app .kin .ksl i{font-style:normal;font-size:12.5px;opacity:.8}
+
+/* w 12-12：手机和 iPad 竖屏：组合目录的收起键跟分类卡的收起键对齐、手机上贴屏幕右边（经签框加厚后差了 3px） */
+@container (max-width:999px){#app .kin .kfx{margin-right:-35px}}
+/* 宽屏：组合目录的收起键也骑在卡片右边线上（跟分类卡一样伸出 17px） */
+@container (min-width:1000px){#app[data-s=pecha] .hm .kin .kfx{margin-right:-34.5px}}
+
+/* w 12-12：读到一半的组合——经函左侧夹一枚书签小签（w 定第一版位置，不写数字；只在第一次出现时长出来） */
+#app[data-bk="12"] .nfr.cov .nfb .bkm{display:block;position:absolute;left:-13px;top:calc(50% - 6px);width:14px;height:12px;z-index:1;background:linear-gradient(90deg,#efe0b8,#fbf3dc);border:1px solid #b8862b;border-right:0;border-radius:2px 0 0 2px;box-shadow:-1px 2px 2px rgba(40,15,5,.3);transform-origin:100% 50%;rotate:-5deg;pointer-events:none;transition:left .22s,width .22s}
+#app[data-bk="12"] .nfr.cov .nfb .bkm::before{content:"";position:absolute;left:3px;top:2px;bottom:2px;width:2.5px;background:var(--cc,#8e2318)}
+#app[data-bk="12"] .nfr.cov .nfb .bkm.grow{animation:bkmIn .55s cubic-bezier(.34,1.6,.5,1) .45s both}
+@keyframes bkmIn{from{scale:0 1}}
+
+/* w 12-12：电脑（有鼠标）悬停有动态：经函浮起、书签多伸出一点；字云签浮起；目录行、分类卡头亮一点 */
+@media (hover:hover) and (pointer:fine){
+ #app[data-bk="12"] .nfr.cov .nfb{transition:--ed .45s cubic-bezier(.34,1.5,.5,1),box-shadow .4s,translate .22s ease-out}
+ #app[data-bk="12"] .nfr.cov .nfb:not(.opn):hover{translate:0 -5px}
+ #app[data-bk="12"] .nfr.cov .nfb:not(.opn):hover .bkm{left:-18px;width:19px}
+ #app .cloud .tg{transition:translate .18s ease-out,box-shadow .18s}
+ #app .cloud .tg:hover{translate:0 -3px}
+ #app .kin .kr{transition:background-color .2s}
+ #app .kin .kr:not(.cur):hover{background:color-mix(in srgb,var(--cc,#8e2318) 7%,transparent)}
+ #app .wch{transition:filter .2s}#app .wch:hover{filter:brightness(1.08)}
+ #app .hm .wcx{transition:filter .2s,translate .2s}#app .hm .wcx:hover{filter:brightness(1.15)}
+}
+/* 电脑右键菜单：图标下面写上「删除 / 编辑 / 改名 / 钉住…」，一看就知道点哪个 */
+#app .cbm.lpr2.ctx .lpk{flex-direction:column;gap:3px}
+#app .cbm.lpr2.ctx .lpk::after{content:attr(aria-label);font:500 12px/1 -apple-system,sans-serif;letter-spacing:.08em;color:color-mix(in srgb,var(--kc) 85%,#000);pointer-events:none}
+#app .cbm.lpr2.ctx .lpk:hover{filter:brightness(1.06)}
+
+/* w 12-13：书签压在经函封面底下（封面翻起时会盖住它）；手机轮播里有书签的经函左边多留 8px，书签不被左邻压住 */
+@container (max-width:599px){#app[data-bk="12"] .nfr.cov:not(.shelf) .nfb:has(.bkm){margin-left:8px}}
+
+/* w 12-13：设置各档都在寻经框右边，只用图标的方钮 */
+#app[data-s=pecha] .hmain{position:relative}
+#app[data-s=pecha] .hmain>#q{width:calc(100% - 56px)!important}
+#app[data-s=pecha] .hmain>.hsets{position:absolute;right:0;top:var(--hst,0px);width:46px;height:46px;margin:0;padding:0;box-sizing:border-box;display:grid;place-items:center;background:none;border:1px solid #c9a55a;border-radius:12px;color:#8a6a3a;cursor:pointer}
+#app[data-s=pecha] .hmain>.hsets:active{background:#c9a55a22}
+@media (hover:hover){#app[data-s=pecha] .hmain>.hsets:hover{background:#c9a55a1a;color:#6e4f24}}
+#app[data-s=pecha] .hmain>.hsets{--hst:3px}
+@container (min-width:1000px){
+ #app[data-s=pecha] .hmain>.hsets{--hst:8px}
+ /* w 12-13：左栏下沿跟右栏字云对齐——卡叠没打开时最后一张卡往下长到栏底 */
+ #app[data-s=pecha] .hc2{display:flex;flex-direction:column;align-self:stretch}
+ #app[data-s=pecha] .hc2>.wallet:not(.has){flex:1;display:flex;flex-direction:column;justify-content:space-between;max-height:calc(var(--wh0,276px) + 160px)}
+}
+/* w 12-13：iPad 竖屏日子条只显示整天（奇数格、今天居中），两头不切半天 */
+@container (min-width:600px) and (max-width:999.98px){
+ #app[data-s=pecha] .hc1 .wsw>.ws{width:calc(round(down,100% - 74px,92px) + 46px);margin-inline:auto!important;box-sizing:border-box;padding-left:calc(round(down,100% - 74px,92px)/2)!important;padding-right:calc(round(down,100% - 74px,92px)/2)!important}
+}

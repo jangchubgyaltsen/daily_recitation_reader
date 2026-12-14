@@ -1,0 +1,28 @@
+/* ===== 手感（PWA「像 App」修补，线程「排查 PWA 常见手感 bug」12-13）=====
+   只放全局手感规则，最后加载。编号对应清单：
+   1 双击放大  2/3 禁选字、禁长按菜单  5 安全区  6 输入框 ≥16px  7 回弹/下拉刷新  8 按下反馈  11 横屏字号 */
+
+/* 1 双击不放大（捏合放大照旧）；11 横屏不自动放大字；7 整页不回弹、不下拉刷新 */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{overscroll-behavior:none}
+
+/* 2 按钮和界面上的字、3 经文：都不能长按选中，也不弹「拷贝/查询」菜单 */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* 输入框必须能选字、能粘贴 */
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* 5 刘海/灵动岛/底部横条：真机上用系统给的安全区（预览外框里照旧用 54/30 那套） */
+#app{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+/* 这两处原来同时加了 --sab 和 env(底部)，真机上会加两遍，改成只加一遍 */
+#app #sheet .pn{padding-bottom:calc(22px + var(--sab,0px))}
+#app #sheet.ced .pn{padding-bottom:calc(6px + var(--sab,0px))}
+/* 横屏左右的刘海 */
+#stage{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+@media(min-width:560px){#stage{padding:18px max(18px,env(safe-area-inset-right,0px)) 18px max(18px,env(safe-area-inset-left,0px))}}
+
+/* 6 iOS 输入框字小于 16px 一点就整页放大：这几个补到 16px */
+#app input.qq,#app input.cedcovin,#app .aled input,#app #pn .mds input{font-size:16px}
+
+/* 8 按下反馈：系统灰框关了，普通按钮（完成/取消/设置项/菜单项等）补一个轻微变暗。
+   专门设计的按钮不变暗（w 12-13）：日历条和月历、字云签、经函、分类卡、编辑页签和安住/持咒、层级卡、阅读页经签浮窗、挡页红印、遮罩 */
+:where(#app button,#app [data-a],#app [role=button],#fbm button):not(:disabled):not(:where(.ws,.wx,.wch,.tg,.nfb,.bkm,.qc,.qf,.qs,.qsi,.lc,.ccyc,.cedcov,.cedcovin,.gsl,.wd,.dd,[data-a^=cal],[data-a=wsel],.dim,.cbmdim,.crnb,#tb button,#tb [data-a])):active{filter:brightness(.88)}
