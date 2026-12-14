@@ -105,6 +105,9 @@ html,body{background:#efe3c9}
     s = s.replace('</body>', '''<script>/* body 底色跟 #app 同步（灵动岛那条）。12-14 提速：#app 属性一变就 getComputedStyle 会逼浏览器当场重算整页样式，改成攒到下一帧只读一次 */(()=>{const A=document.getElementById('app');if(!A)return;let q=0;const sync=()=>{q=0;const c=getComputedStyle(A).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)'&&c!==sync.c){sync.c=c;document.documentElement.style.background=document.body.style.background=c}};const later=()=>{if(!q){q=1;requestAnimationFrame(sync)}};sync();addEventListener('click',()=>setTimeout(later,80),true);new MutationObserver(later).observe(A,{attributes:true})})()</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>''', 1)
+    # 预览栏、方案页、变体开关代码、走不到的分支、没人调用的函数（strip_preview.py / strip.js）
+    import strip_preview
+    s = strip_preview.strip(s, ''.join(rd(f'{ST}/{f}') for f in ['morning.js', 'feedback.js', 'feel.js']) + rd(f'{PR}/zl.js'))
     assert 'fonts.googleapis' not in s and 'PREVIEW_DATE' not in s 
     return s
 

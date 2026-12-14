@@ -3,6 +3,8 @@
  "private": true,
  "description": "打包脚本用的压缩工具（npm ci 后 build_site.py 自动用）",
  "dependencies": {
+  "acorn": "^8.19.2",
+  "acorn-walk": "^8.3.5",
   "esbuild": "^0.24.2"
  }
 }

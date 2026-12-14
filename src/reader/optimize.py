@@ -16,6 +16,7 @@ import collections, glob, json, os, re, shutil, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from cssprune import prune, strip_not  # noqa: E402
+import strip_preview  # noqa: E402
 
 KAI_CHUNKS = 8
 
@@ -30,6 +31,13 @@ def node_ok():
 
 # ---------- 1. 固定的变体值 ----------
 def fixed_variants(html, other_js):
+    import strip_preview
+    if strip_preview.LAST_FIXED:  # 预览代码已剥掉，用剥的时候算好的定值（同一套规则）
+        f = dict(strip_preview.LAST_FIXED)
+        for k in ['wc', 'nm', 'hv']:  # 别的元素也带 data-wc / data-nm，不按 APP 的值剪
+            f.pop(k, None)
+        f['dev'] = 'full'
+        return f
     m = re.search(r"\[(\['qesw','qe'\].*?)\]\.forEach\(\(\[id,k\]\)=>\{", html, re.S)
     v = re.search(r"let v0=(.*?);set\(v0\)\}\);", html[m.end():] if m else '', re.S)
     if not m or not v or not shutil.which('node'):
@@ -62,9 +70,11 @@ def fixed_variants(html, other_js):
     return {k: str(x) for k, x in fixed.items()}
 
 
-def make_pred(fixed):
+def make_pred(fixed, dead_ids=()):
     def pred(sel):
         t = strip_not(sel)
+        if any(m in dead_ids for m in re.findall(r'#([\w-]+)', t)):
+            return True
         for mm in re.finditer(r'\[data-([\w-]+)\s*=\s*["\']?([^"\'\]]*)["\']?\]', t):
             k, val = mm.group(1), mm.group(2)
             if k in fixed and val != fixed[k]:
@@ -138,7 +148,10 @@ def run(out, files):
     # 1. 剪 CSS
     fixed = fixed_variants(html, other_js)
     if fixed:
-        pred = make_pred(fixed)
+        # 剥掉的预览栏/方案页元素：页面和脚本里都不再出现的 id，它们的样式一起删
+        live = re.sub(r'<style>.*?</style>', '', html, flags=re.S) + other_js
+        dead = {i for i in strip_preview.LAST_IDS if not re.search(r'\b%s\b' % re.escape(i), live)}
+        pred = make_pred(fixed, dead)
         tot = collections.Counter()
 
         def pr(css):
