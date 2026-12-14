@@ -129,3 +129,22 @@
 @container (min-width:600px) and (max-width:999.98px){
  #app[data-s=pecha] .hc1 .wsw>.ws{width:calc(round(down,100% - 74px,92px) + 46px);margin-inline:auto!important;box-sizing:border-box;padding-left:calc(round(down,100% - 74px,92px)/2)!important;padding-right:calc(round(down,100% - 74px,92px)/2)!important}
 }
+
+/* w 12-14（真机）：首页不能左右晃——整页只许上下滚；组合目录、全部仪轨里手指左右划不动页面（字云、经函、日子条自己能横滑，不受影响） */
+#app[data-s=pecha] #hs{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+#app[data-s=pecha] .kin,#app[data-s=pecha] .wallet{touch-action:pan-y pinch-zoom}
+
+/* w 12-14：手机、iPad 竖屏，日子条收着时，生肖年徽标和日子条并成一排；殊胜日写在这排下面（平常日不占地方） */
+@container (max-width:999.98px){
+ #app[data-s=pecha] .hside:has(>.wsw:not(.cgw)){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-items:center}
+ #app[data-s=pecha] .hside:has(>.wsw:not(.cgw))>.wkh{display:contents}
+ #app[data-s=pecha] .hside:has(>.wsw:not(.cgw))>.wkh>.zod{grid-row:1;grid-column:1;align-self:start;margin-top:22px}
+ #app[data-s=pecha] .hside:has(>.wsw:not(.cgw))>.wsw{grid-row:1;grid-column:2;min-width:0}
+ #app[data-s=pecha] .hside:has(>.wsw:not(.cgw))>.wkh>.wkt{grid-row:2;grid-column:1/-1;margin:2px 0 0;text-align:center;justify-self:center}
+ #app[data-s=pecha] .hside:has(>.wsw:not(.cgw))>.wkh>.wkt:empty{display:none}
+}
+@container (min-width:600px) and (max-width:999.98px){
+ /* iPad 竖屏：徽标、月份签、日子条、展开挨在一起居中，不再各自散开 */
+ #app[data-s=pecha] .hside:has(>.wsw:not(.cgw)){grid-template-columns:auto auto;justify-content:center}
+ #app[data-s=pecha] .hside:has(>.wsw:not(.cgw))>.wsw{width:calc(round(down,min(100cqw - 294px,598px),92px) + 74px)}
+}

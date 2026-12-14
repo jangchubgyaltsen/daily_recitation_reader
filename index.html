@@ -20,6 +20,8 @@
 #app{width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important}
 #app::before,#app::after{content:none!important}
 #sw,#plan,#rot{display:none!important}
+/* w 12-14：iOS 26 Safari 灵动岛那一条按 body 底色上色——跟 #app 底色同步 */
+html,body{background:#efe3c9}
 </style>
 <style>
 /*
@@ -2605,7 +2607,12 @@ function homeLarge(c){const p=resumeInfo(),rec=recIds(c);
 
 function renderHome(){const c=cal();const f={pecha:homePecha,night:homeNight,daily:homeDaily,large:homeLarge}[S.s];
  const hs=$('#hs'),st=hs.scrollTop,foc=document.activeElement&&document.activeElement.id==='q';
- hs.innerHTML=f(c);hs.scrollTop=st;if(S.s==='pecha'){if(S.calFixed){/* 宽屏：字云挪到右栏月历下面（首页线程） */const cv=hs.querySelector('.hmain>.cvoid'),sd=hs.querySelector('.hside');if(cv&&sd)sd.appendChild(cv)}centerStrip(false);fillBento();initCov();initCloud()}if(foc){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+ let kept=false;if(foc&&S.s==='pecha')kept=keepSwap(hs,f(c),document.activeElement);else hs.innerHTML=f(c);hs.scrollTop=st;if(S.s==='pecha'){if(S.calFixed){/* 宽屏：字云挪到右栏月历下面（首页线程） */const cv=hs.querySelector('.hmain>.cvoid'),sd=hs.querySelector('.hside');if(cv&&sd)sd.appendChild(cv)}centerStrip(false);fillBento();initCov();initCloud()}if(foc&&!kept){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+/* w 12-14：重画首页时保住正在打字的输入框（不拆掉重建）——只换它四周的内容，输入法和光标都不受影响 */
+function keepSwap(live,html,keep){const t=document.createElement('div');t.innerHTML=html;const nk=keep&&keep.id&&t.querySelector('#'+keep.id);if(!nk||!live.contains(keep)){live.innerHTML=html;return false}
+ let L=keep,N=nk;while(L!==live){const lp=L.parentElement,np=N.parentElement;if(lp!==live){[...lp.attributes].forEach(a=>{if(!np.hasAttribute(a.name))lp.removeAttribute(a.name)});[...np.attributes].forEach(a=>lp.setAttribute(a.name,a.value))}
+  [...lp.childNodes].forEach(c=>{if(c!==L)c.remove()});let seen=false;[...np.childNodes].forEach(c=>{if(c===N){seen=true;return}if(seen)lp.appendChild(c);else lp.insertBefore(c,L)});L=lp;N=np}
+ [...nk.attributes].forEach(a=>{if(a.name!=='value')keep.setAttribute(a.name,a.value)});return true}
 
 /* ===== 阅读页 BEGIN（阅读页线程负责；改前先跟阅读页线程说） ===== */
 /* ---------- 书页 ---------- */
@@ -2963,9 +2970,9 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(b&&b
  {const rc=cur.getBoundingClientRect();ghost=cur.cloneNode(true);ghost.querySelectorAll('.wcxw').forEach(x=>x.remove());ghost.style.height=Math.min(rc.height,Math.max(120,innerHeight-rc.top+40))+'px';ghost.style.overflow='hidden';ghost.classList.remove('on')}doIt();return}
  S.open[f]=!S.open[f];renderHome();return}
  if(a==='calx'){const w=document.querySelector('.wsw'),closing=S.calOpen,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const go=()=>{let h0=w?w.offsetHeight:0;const qb=($('#q')||{getBoundingClientRect:()=>({top:0})}).getBoundingClientRect().top;S.calOpen=!S.calOpen;S.calN=null;S.calSel=null;if(S.calOpen&&S.wSel!=null){S.calN=monthOfJD(S.wSel);S.calSel=S.wSel}renderHome();
-   const w2=document.querySelector('.wsw');if(!w2||rm||!w)return;if(closing){[w2.querySelector('.ws'),w2.querySelector('#wfr'),...w2.querySelectorAll('.wm,.wx')].forEach(c=>c&&c.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'}));return}let h1=w2.offsetHeight;if(closing)w2.querySelectorAll('.wm,.wx').forEach(x=>{x.style.height=x.offsetHeight+'px';x.style.bottom='auto';x.animate([{opacity:0},{opacity:1}],{duration:220,delay:40,easing:'ease-out',fill:'backwards'});setTimeout(()=>{x.style.height='';x.style.bottom=''},closing?300:400)});{const q=$('#q');if(q){const qf=q.getBoundingClientRect().top;w2.style.height=h1+'px';h1+=qf-q.getBoundingClientRect().top;w2.style.height=h0+'px';h0+=qb-q.getBoundingClientRect().top;w2.style.height=''}}w2.style.clipPath='inset(0 -40px 0 -40px)';
-   const tw=w2.querySelector('.cgtw');if(tw)tw.style.visibility='hidden';w2.animate([{height:h0+'px'},{height:h1+'px'}],{duration:closing?260:340,easing:'cubic-bezier(.22,.9,.3,1)'}).onfinish=()=>{w2.style.clipPath='';if(tw){tw.style.visibility='';const tb=tw.querySelector('.cgtab');if(tb)tb.animate([{transform:'translateX(40px)',opacity:0},{transform:'translateX(6px)',opacity:1}],{duration:520,easing:'cubic-bezier(.25,.8,.3,1)'})}};
+  const go=()=>{let h0=w?w.offsetHeight:0;const qb=($('#q')||{getBoundingClientRect:()=>({top:0})}).getBoundingClientRect().top;const ocl=closing&&w&&!rm?w.cloneNode(true):null;S.calOpen=!S.calOpen;S.calN=null;S.calSel=null;if(S.calOpen&&S.wSel!=null){S.calN=monthOfJD(S.wSel);S.calSel=S.wSel}renderHome();
+   const w2=document.querySelector('.wsw');if(!w2||rm||!w)return;if(!closing)w2.querySelectorAll('.dinf').forEach(d=>d.style.animation='none')/* w 12-14：详情跟月历一起出现，不从下往上冒 */;if(ocl){/* w 12-14：收起有动画——旧月历盖在上面卷上去淡出 */ocl.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));ocl.style.cssText+=';position:absolute;left:0;top:0;width:100%;margin:0;pointer-events:none;z-index:3';if(getComputedStyle(w2).position==='static')w2.style.position='relative';w2.appendChild(ocl);ocl.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-14px)'}],{duration:260,easing:'ease-in',fill:'forwards'});setTimeout(()=>{ocl.remove();if(w2.style.position==='relative')w2.style.position=''},300)}let h1=w2.offsetHeight;if(closing)w2.querySelectorAll('.wm,.wx').forEach(x=>{x.style.height=x.offsetHeight+'px';x.style.bottom='auto';x.animate([{opacity:0},{opacity:1}],{duration:220,delay:40,easing:'ease-out',fill:'backwards'});setTimeout(()=>{x.style.height='';x.style.bottom=''},closing?300:400)});{const q=$('#q');if(q){const qf=q.getBoundingClientRect().top;w2.style.height=h1+'px';h1+=qf-q.getBoundingClientRect().top;w2.style.height=h0+'px';h0+=qb-q.getBoundingClientRect().top;w2.style.height=''}}w2.style.clipPath='inset(0 -40px 0 -40px)';
+   const tw=w2.querySelector('.cgtw');if(tw)tw.style.visibility='hidden';w2.animate([{height:h0+'px'},{height:h1+'px'}],{duration:closing?300:340,easing:closing?'cubic-bezier(.4,0,.2,1)':'cubic-bezier(.22,.9,.3,1)'}).onfinish=()=>{w2.style.clipPath='';if(tw){tw.style.visibility='';const tb=tw.querySelector('.cgtab');if(tb)tb.animate([{transform:'translateX(40px)',opacity:0},{transform:'translateX(6px)',opacity:1}],{duration:520,easing:'cubic-bezier(.25,.8,.3,1)'})}};
    const cs=w2.querySelector('.cg')?[w2.querySelector('.cg')]:[w2.querySelector('.ws'),w2.querySelector('#wfr')];for(const c of cs)if(c)c.animate(closing?[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}]:[{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:closing?220:300,delay:closing?40:60,easing:'ease-out',fill:'backwards'})};
   go();return}
  if(a==='calsp'||a==='calspx'||a==='spset'||a==='spcho'){const el=document.querySelector('.cg');if(a==='calsp'){S.calH=el?el.offsetHeight:420;S.calSp=1}else if(a==='calspx')S.calSp=0;else{/* 点一下展开一排组合直接选，再点收起 */const n=b.dataset.n;if(a==='spset'){S.spOpen=S.spOpen===n?null:n}else{const m=SPM(),nk=b.dataset.k;if(nk)m[n]=nk;else delete m[n];ls.set('spmap',m);S.spOpen=null}S.covX=null;const sc=el&&el.querySelector('.spl')?el.querySelector('.spl').scrollTop:0;refreshCal();const nl=document.querySelector('.cg .spl');if(nl)nl.scrollTop=sc;return}refreshCal();return}
@@ -3264,7 +3271,7 @@ function showCb(btn){const c=comboOf(S.cbo);if(!c)return;closeCb(true);const v=A
  home.appendChild(wrap);
  if(v==='1'&&btn){const r=btn.getBoundingClientRect(),pr=wrap.querySelector('.kp').getBoundingClientRect();const pn=wrap.querySelector('.kp');pn.style.transformOrigin=`${r.left+r.width/2-pr.left}px ${r.top+r.height/2-pr.top}px`}
  requestAnimationFrame(()=>requestAnimationFrame(()=>wrap.classList.add('in')))}
-document.addEventListener('pointerdown',e=>{if(!S.cbo||APP.dataset.cbv!=='3'||e.button>0)return;if(e.target.closest('#cov,.kin,#sheet,.lpm,.dm,[class*="drag"]'))return;const h=$('#home');if(!h||!h.contains(e.target))return;cbCollapse()},true);
+/* w 12-14：点外面才收起目录（以前手指一碰就收）；滑动不算点 */document.addEventListener('click',e=>{if(!S.cbo||APP.dataset.cbv!=='3'||e.button>0)return;if(e.target.closest('#cov,.kin,#sheet,.lpm,.dm,.cbm,[class*="drag"]'))return;const h=$('#home');if(!h||!h.contains(e.target))return;cbCollapse()},true);
 /* 收起组合目录：目录先往上收、淡出 0.25s，再重画（经函随之倒放合上） */
 /* 目录展开时滑到别的组合：不收起，原地换成新组合的目录，新经函开大 */
 /* w 12-12：书架模式从一本换到另一本，用跟轮播一样的换目录（morphCard）；换到另一行时目录挪过去，经函平滑让位 */
@@ -3354,11 +3361,11 @@ function initCloud(){const el=$('#cloud');if(!el)return;const cw=el.querySelecto
  const H=el.clientHeight,M=4/* w 12-12：签间距 5→4 */;const box=tg.map(b=>({b,w:b.offsetWidth,h:b.offsetHeight,e:b.querySelector('em')?11:0}));{const ei=box.findIndex(o=>o.e);if(ei>1)box.splice(1,0,box.splice(ei,1)[0])}const placed=[];
  const hit=(x,y,w,h)=>placed.some(p=>Math.abs(p.x-x)<(p.w+w)/2+M&&Math.abs(p.y-y)<(p.h+h)/2+M);
  box.forEach((o,i)=>{let t=0,x=0,y=0;if(i===1&&o.e&&(y=-(placed[0].h/2+o.h/2+M+2),Math.abs(y)+o.h/2+o.e<H/2)){}else if(i){y=0;for(t=.4;t<600;t+=.12){const r=3*t;x=r*Math.cos(t)*1.55;y=r*Math.sin(t)*.95+((i*37)%7-3);if(Math.abs(y)+o.h/2>H/2-6||y-o.h/2-o.e<-H/2+2)continue;if(!hit(x,y-o.e/2,o.w,o.h+o.e))break}}placed.push({...o,x,y})});
- const minX=Math.min(...placed.map(p=>p.x-p.w/2)),maxX=Math.max(...placed.map(p=>p.x+p.w/2));const TW=Math.round(maxX-minX+8);const ox=-minX+4;const K=Math.max(3,Math.ceil(el.clientWidth/TW)+2);
+ const minX=Math.min(...placed.map(p=>p.x-p.w/2)),maxX=Math.max(...placed.map(p=>p.x+p.w/2));const TW=Math.round(maxX-minX+8);const ox=-minX+4;const K=Math.max(9,Math.ceil(el.clientWidth/TW)+6)|1/* w 12-14：快滑时跟不上 → 多放几份，停稳再挪回中间 */;
  // 三份首尾相接，循环滑动
  const all=[];[...Array(K).keys()].forEach(k=>placed.forEach((p,i)=>{const b=k===0?p.b:p.b.cloneNode(true);if(k)cw.appendChild(b);const cx=p.x+ox+k*TW,cy=p.y+H/2;b.style.left=Math.round(cx-p.w/2)+'px';b.style.top=Math.round(cy-p.h/2)+'px';b.style.setProperty('--r',(((i*53)%7)-3)*.5+'deg');const tier=+(b.className.match(/t(\d)/)||[0,2])[1];all.push({b,cx,tier})}));
  cw.style.width=(TW*K)+'px';cw.querySelector('.cl-ln')&&cw.querySelector('.cl-ln').remove();
- el._all=all;el._TW=TW;
+ el._all=all;el._TW=TW;el._K=K;
  el._lag=[0,0,0,0,0];
  const fx=()=>{const c=el.scrollLeft+el.clientWidth/2,half=el.clientWidth/2,m=APP.dataset.dx||'1';el._all.forEach(p=>{const off=p.cx-c;if(Math.abs(off)>half*1.6)return;const d=Math.min(Math.abs(off)/half,1.4),sg=Math.sign(off),B=p.b.style;
   let fs=1.05-d*.07,op=1-Math.max(0,d-.55)*.5,px=0,py=0,ry=0,bl=0;
@@ -3367,10 +3374,10 @@ function initCloud(){const el=$('#cloud');if(!el)return;const cw=el.querySelecto
   else if(m==='3'){ry=-sg*Math.min(d,1)*28;fs=1.04-d*.05}
   else if(m==='4'){bl=Math.max(0,d-.35)*1.6;op=1-Math.max(0,d-.4)*.45;fs=1.04-d*.05}
   B.setProperty('--px',px.toFixed(2)+'px');B.setProperty('--py',Math.round(py)+'px');B.setProperty('--ry',ry.toFixed(1)+'deg');B.setProperty('--bl',bl.toFixed(2)+'px');B.setProperty('--fs',fs.toFixed(3));B.opacity=op.toFixed(2)})};el._fx=fx;
- el._home=TW+placed[0].x+ox-el.clientWidth/2;el.scrollLeft=S.clX!=null?S.clX:el._home;fx();
+ el._home=Math.floor(K/2)*TW+placed[0].x+ox-el.clientWidth/2;el.scrollLeft=S.clX!=null?S.clX:el._home;fx();
  if(el._init)return;el._init=1;let rq=0;
  let lx=el.scrollLeft,lr=0;const DEP=[0,.35,.6,.85,1.1];
- const wrap=()=>{const T=el._TW;let x=el.scrollLeft,d=0;if(x<T*.5)d=T;else if(x>=T*1.5)d=-T;if(d){el.scrollLeft=x+d;el._sx=(el._sx||0)+d;lx+=d}};
+ const wrap=()=>{const T=el._TW;let x=el.scrollLeft,d=0;if(x<T*.5||x>T*(el._K-1.5))d=-Math.round((x-el._home)/T)*T;if(d){el.scrollLeft=x+d;el._sx=(el._sx||0)+d;lx+=d}clearTimeout(el._wt);el._wt=setTimeout(()=>{if(held||!el.isConnected)return;const n=Math.round((el.scrollLeft-el._home)/el._TW);if(n){const d2=-n*el._TW;el.scrollLeft+=d2;lx+=d2;S.clX=el.scrollLeft}},220)};
  const decay=()=>{let any=0;el._lag=el._lag.map(v=>{v*=.86;if(Math.abs(v)<.04)v=0;else any=1;return v});el._fx();lr=any?requestAnimationFrame(decay):0};
  el.addEventListener('scroll',()=>{wrap();const dl=el.scrollLeft-lx;lx=el.scrollLeft;if((APP.dataset.dx||'1')==='1'){el._lag=el._lag.map((v,k)=>Math.max(-14,Math.min(14,v+dl*DEP[k]*.12)));if(!lr)lr=requestAnimationFrame(decay)}S.clX=el.scrollLeft;if(!rq)rq=requestAnimationFrame(()=>{rq=0;el._fx()});goHome()},{passive:true});
  /* 字云 10 秒没动 → 自动滑回中心 */
@@ -4024,6 +4031,7 @@ function cbRen(k,b){const c=comboOf(k);if(!c)return;document.querySelector('.crn
 <script src="morning.js"></script><!-- 早课扉页（早课小卡线程；样式 morning.css 在 Shadow DOM 里） -->
 <script src="feedback.js"></script>
 <script src="feel.js"></script><!-- 手感：返回键逐层关、键盘收起复原（手感线程） --><!-- 反馈按钮（反馈闭环线程） -->
+<script>(()=>{const A=document.getElementById('app');if(!A)return;const sync=()=>{const c=getComputedStyle(A).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)')document.documentElement.style.background=document.body.style.background=c};sync();addEventListener('click',()=>setTimeout(sync,80),true);new MutationObserver(sync).observe(A,{attributes:true})})()</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
