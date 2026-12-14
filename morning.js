@@ -45,6 +45,8 @@ let cntv={},stages=[],raf=0,t0=performance.now(),last=performance.now(),cur=0,L=
 const play={on:false,t:0};
 const key=()=>{const d=new Date(Date.now()-S.dayh*3600e3);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const seen=()=>{try{return localStorage.getItem('mk.read')===key()}catch(e){return false}};
+// 播放键跟阅读页同款：方角金线框里的实心三角，播放中金底+两竖（w 12-14）
+const PIC=on=>`<svg viewBox="0 0 24 24" class="fi">${on?'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>':'<path d="M8 5l11 7-11 7z"/>'}</svg>`;
 const reps=p=>p.k?1:(p.fix||+S.rep);
 function pageHTML(p,j){
  if(p.k==='fx')return `<div class="pg fxp"><div class="tx"><div class="fxh">前行发心殊胜</div><div class="fxt">为了使遍等虚空的<br>一切有情<br>都能安置于佛地，<br>发无上殊胜的<br>菩提心。</div><div class="fxd">往下滑</div></div></div>`;
@@ -70,7 +72,7 @@ function render(){
  const d=new Date();
  cntv={};scr.innerHTML=(`<div class="cover ${cls}"><div class="top">早 课<small>${d.getMonth()+1}月${d.getDate()}日</small></div>
  <div class="leaf"><div class="pages">${L.map(pageHTML).join('')}</div><div class="pgd">${L.map((x,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div><div class="rp"><i></i></div></div>
- <div class="kf"><button class="pl" data-a="play" aria-label="播放">▶</button><button data-a="ok">我已读过</button></div></div>`);
+ <div class="kf"><button class="pl" data-a="play" aria-label="播放">${PIC(false)}</button><button data-a="ok">我已读过</button></div></div>`);
  cur=0;buildStages();paintDots();bind();fitPages();document.fonts?.ready.then(()=>setTimeout(fitPages,50));[400,1200,2500].forEach(t=>setTimeout(fitPages,t));}
 // 百字明这一页：咒轮和全文一屏放下，放不下就把文字整体等比缩小
 document.fonts?.addEventListener('loadingdone',()=>{if(scr)setTimeout(fitPages,30)});
@@ -174,7 +176,7 @@ function stepPlay(dt){
  if(!p.k&&S.cnt==='1'){cntv[cur]=k;paintDots()}
  const rp=scr.querySelector('.rp i');if(rp)rp.style.width=Math.min(100,play.t/dur*100)+'%';
  if(play.t>=dur){if(em&&!p.k)em.textContent='×'+n;if(cur<L.length-1){play.t=0;go(cur+1)}else stop()}}
-function stop(){play.on=false;const b=scr.querySelector('[data-a=play]');if(b)b.textContent='▶';scr.querySelector('.cover')?.classList.remove('playing');
+function stop(){play.on=false;const b=scr.querySelector('[data-a=play]');if(b){b.innerHTML=PIC(false);b.classList.remove('ing');b.setAttribute('aria-label','播放')}scr.querySelector('.cover')?.classList.remove('playing');
  scr.querySelectorAll('.nm em').forEach((e,i)=>{})}
 function paintDots(){scr.querySelectorAll('.tx[data-i]').forEach(el=>{const c=cntv[el.dataset.i]||0;el.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k<c))})}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;scr.appendChild(e);requestAnimationFrame(()=>e.classList.add('on'));setTimeout(()=>{e.classList.remove('on');setTimeout(()=>e.remove(),400)},1500)}
@@ -186,7 +188,7 @@ function bind(){
   const rp=scr.querySelector('.rp i');if(rp&&!play.on)rp.style.width='0'};
  pg.onscroll=upd;upd();
  scr.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
-  if(a==='play'){play.on=!play.on;b.textContent=play.on?'❚❚':'▶';scr.querySelector('.cover').classList.toggle('playing',play.on);if(play.on&&cur===L.length-1&&play.t>0)play.t=0;return}
+  if(a==='play'){play.on=!play.on;b.innerHTML=PIC(play.on);b.classList.toggle('ing',play.on);b.setAttribute('aria-label',play.on?'暂停':'播放');scr.querySelector('.cover').classList.toggle('playing',play.on);if(play.on&&cur===L.length-1&&play.t>0)play.t=0;return}
   const read=a==='ok';stop();
   if(read)try{localStorage.setItem('mk.read',key())}catch(e){}
   scr.querySelector('.cover').classList.add('out');setTimeout(close,S.ut*1000);
