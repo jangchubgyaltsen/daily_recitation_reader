@@ -133,6 +133,10 @@
 .cover.w3 .stage[data-ring="3"]~.tx .gw .ph{font-size:calc(var(--phs) * 1.6)!important}
 .cover.w3 .stage[data-ring="3"]~.tx .al{gap:8px 20px}
 .cover.w3 .stage[data-ring="3"]~.tx .nm{font-size:22px}
+/* v32 播放键同阅读页 */
+.kf button.pl{display:flex;align-items:center;justify-content:center;color:inherit}
+.kf button.pl svg.fi{width:18px;height:18px;padding:9px;box-sizing:content-box;border-radius:3px;fill:#f3cf7a;border:1.5px solid #f3cf7a;stroke:none}
+.kf button.pl.ing svg.fi{fill:var(--jb);background:#f3cf7a;box-shadow:0 0 0 3px color-mix(in srgb,#f3cf7a 30%,transparent)}
 /* v27 宽屏偈颂 */
 .pg.duo{flex-direction:column!important;padding:10px 24px 30px!important;justify-content:center}
 .duo2{display:flex;gap:56px;width:100%;max-width:1160px;margin:0 auto;align-items:flex-start}
