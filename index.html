@@ -2767,9 +2767,10 @@ function visibleRit(){const secs=[...PAGE.querySelectorAll('.rit')];const pr=PAG
  走到安住/持咒：停下，整页只显示这一项（安住倒计时、持咒点一下数一遍），完了接着走。
  S.lis = 这一趟「听」还在：纯滚动滚到有录音的那部，就从第一句接着放。 */
 const SPEED={1:['慢'],2:['中'],3:['快']};/* 旧首页设置还在用 */
-const spv=()=>{const v=+ls.get('aspv',5);return v>=1&&v<=10?v:5};
-const pxs=()=>(6+spv()*3.2)*(S.set.fs||1);/* 上下滑：每秒几 px（速度 5 ≈ 22px） */
-const pgSec=()=>600/(6+spv()*3.2);/* 左右翻：每页几秒（速度 5 ≈ 27 秒） */
+const spv=()=>{const v=+ls.get('aspv',3);return v>=1&&v<=10?v:3};
+const spk=()=>23.6+(spv()-1)*22/9;/* w 12-14：最慢=旧条中间(23.6)，最快=旧最快×1.2(45.6) */
+const pxs=()=>spk()*(S.set.fs||1);/* 上下滑：每秒几 px（速度 5 ≈ 22px） */
+const pgSec=()=>600/spk();/* 左右翻：每页几秒（速度 5 ≈ 27 秒） */
 const AU=new Audio();AU.preload='none';let AU_ID=null,AUR=null,stopAt=0,loop=false,raf=0,last=0,acc=0,sacc=0,turnAt=0;S.lis=0;S.auto=0;S.pin=null;
 let follow=true,curLn=null;/* follow 旧名，留着不用 */
 const lnsAll=()=>[...PAGE.querySelectorAll('.ln')];
@@ -3094,8 +3095,8 @@ function rsheet(){const t=S.set,{ord,hid,wd}=layOf(t),b=(k,v,l)=>`<button class=
  <div class="dbh"><span class="rl">显示</span><div class="pre">${Object.keys(PRESET).map(k=>`<button class="${pk===k?'on':''}" data-pre="${k}">${PRESET[k].n}</button>`).join('')}</div><i class="dsep"></i><div class="dts">${chip('wd','逐词',wd)}${chip('cc','对照',!!+t.cc&&wd,!wd)}</div></div>
  <div class="lcs" id="lcs">${cards}</div>
  <div class="rs1"><span class="rl">字号</span><div class="spd"><small class="a1">A</small><input type="range" min="0.8" max="1.6" step="0.05" value="${t.fs||1}" data-fs aria-label="字号"><small class="a2">A</small></div></div>
- <div class="rs1"><span class="rl">${H()?'翻页速度':'滚动速度'}</span><div class="spd"><small>慢</small><input type="range" min="1" max="10" step="0.5" value="${spv()}" data-aspv aria-label="速度"><small>快</small></div></div>
- <div class="rs1">${S.s==='pecha'?`${LANDP()?`<span class="rl">翻页</span><button class="tgl v lk" disabled aria-label="翻页方式"><span>左右</span><i></i><span>上下</span></button><span class="lkn">横屏时上下滑</span>`:`<span class="rl">翻页</span><button class="tgl${t.vf?' v':''}" data-vft aria-label="翻页方式"><span>左右</span><i></i><span>上下</span></button>${t.vf?'':`<button class="tgl${PT()?' v':''}" data-ptt aria-label="左右翻用滑动还是点击"><span>滑动</span><i></i><span>点击</span></button>`}`}`:''}<button class="rc rate" data-rcy aria-label="念诵速度">念诵 ${rate}×</button></div>
+ <div class="rs1"><span class="rl">${H()?'翻页速度':'滚动速度'}</span><div class="spd"><small>慢</small><input type="range" min="1" max="10" step="0.5" value="${spv()}" data-aspv aria-label="速度"><small>快</small></div><button class="rc rate" data-rcy aria-label="念诵速度">念诵 ${rate}×</button></div>
+ <div class="rs1">${S.s==='pecha'?`${LANDP()?`<span class="rl">翻页</span><button class="tgl v lk" disabled aria-label="翻页方式"><span>左右</span><i></i><span>上下</span></button><span class="lkn">横屏时上下滑</span>`:`<span class="rl">翻页</span><button class="tgl${t.vf?' v':''}" data-vft aria-label="翻页方式"><span>左右</span><i></i><span>上下</span></button>${t.vf?'':`<button class="tgl${PT()?' v':''}" data-ptt aria-label="左右翻用滑动还是点击"><span>滑动</span><i></i><span>点击</span></button>`}`}`:''}</div>
 `;$('#sheet').classList.add('show')}
 /* 翻页方式开关、字号滑杆（拖动时书页实时变，停手再存） */
 document.addEventListener('click',e=>{const v=e.target.closest('[data-ptt]');if(!v)return;e.stopPropagation();S.set.pt=PT()?0:1;saveSet();layout();rsheet()},true);
