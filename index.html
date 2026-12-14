@@ -2768,7 +2768,7 @@ function visibleRit(){const secs=[...PAGE.querySelectorAll('.rit')];const pr=PAG
  S.lis = 这一趟「听」还在：纯滚动滚到有录音的那部，就从第一句接着放。 */
 const SPEED={1:['慢'],2:['中'],3:['快']};/* 旧首页设置还在用 */
 const spv=()=>{const v=+ls.get('aspv',3);return v>=1&&v<=10?v:3};
-const spk=()=>23.6+(spv()-1)*22/9;/* w 12-14：最慢=旧条中间(23.6)，最快=旧最快×1.2(45.6) */
+const asx=()=>{const v=+ls.get('asx',1.25);return SXA.includes(v)?v:1.25};const spk=()=>23.6*asx();/* w 12-14：滚动速度 1×/1.25×/1.5×/2×，1×=旧条中间 *//* w 12-14：最慢=旧条中间(23.6)，最快=旧最快×1.2(45.6) */
 const pxs=()=>spk()*(S.set.fs||1);/* 上下滑：每秒几 px（速度 5 ≈ 22px） */
 const pgSec=()=>600/spk();/* 左右翻：每页几秒（速度 5 ≈ 27 秒） */
 const AU=new Audio();AU.preload='none';let AU_ID=null,AUR=null,stopAt=0,loop=false,raf=0,last=0,acc=0,sacc=0,turnAt=0;S.lis=0;S.auto=0;S.pin=null;
@@ -2877,7 +2877,7 @@ function listen(){listenTog()}
 function drawBar(){const tb=$('#tb');if(!tb)return;wlUpd();const on=!!AU_ID||!!S.lis;tb.classList.toggle('au',on);APP.classList.toggle('au',on);
  const bl=$('#bl');if(bl){const pl=!!S.lis;bl.classList.toggle('ing',pl);bl.innerHTML=on?`<svg viewBox="0 0 24 24" class="fi">${pl?'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>':'<path d="M8 5l11 7-11 7z"/>'}</svg>`:'<svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>';bl.setAttribute('aria-label',on?(pl?'暂停':'继续播放'):'听录音')}
  const rt=$('#brt');if(rt){rt.hidden=!on;rt.textContent=AU.playbackRate+'×'}
- smkUpd();const w=$('#bwho');if(w)w.textContent=AU_ID?(versionsOf(AU_ID)[+AU.dataset.v||0]||{}).who||'':'';tick()}
+ smkUpd();spxUpd();const w=$('#bwho');if(w)w.textContent=AU_ID?(versionsOf(AU_ID)[+AU.dataset.v||0]||{}).who||'':'';tick()}
 function tick(){const tb=$('#tb');if(!tb||!AU_ID)return;const d=AU.duration||(R[AU_ID]&&R[AU_ID].dur)||0;tb.style.setProperty('--pg',d?(AU.currentTime/d*360).toFixed(1)+'deg':'0deg');const t=$('#btt');if(t)t.textContent=fmt(AU.currentTime)}
 function bring(l){if(H()){const pr=PAGE.getBoundingClientRect(),r=l.getBoundingClientRect(),pw=PAGE.clientWidth;if(r.left<pr.left-2||r.right>pr.right+2)PAGE.scrollTo({left:Math.floor((PAGE.scrollLeft+r.left-pr.left)/pw)*pw,behavior:'smooth'})}
  else if(!raf){const pr=PAGE.getBoundingClientRect(),r=l.getBoundingClientRect();PAGE.scrollTo({top:PAGE.scrollTop+r.top-pr.top+r.height/2-pr.height*.4,behavior:'smooth'})}}
@@ -3053,7 +3053,7 @@ let TAPT=0,DBLT=0;PAGE.addEventListener('click',e=>{if(e.target.closest('[data-a
 function dblPlay(l){const rit=l&&l.closest('.rit');if(!rit)return;if(!hasAu(rit)){toast('这一部还没有录音');return}
  S.lis=1;S.auto=1;closePin();markPassed();setCur(l);startAudioAt(rit,l);runPtr();drawBar();updAutoBtn()}
 {let t0=0,x0=0,y0=0;PAGE.addEventListener('pointerup',e=>{const now=performance.now();if(now-t0<320&&Math.hypot(e.clientX-x0,e.clientY-y0)<30){t0=0;const l=e.target.closest&&e.target.closest('.ln');clearTimeout(TAPT);DBLT=now;if(l&&!l.closest('.mrit'))dblPlay(l);return}t0=now;x0=e.clientX;y0=e.clientY},{passive:true})}
-function updAutoBtn(){smkUpd();wlUpd();const b=$('#ba');if(!b)return;const on=autoOn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);}
+function updAutoBtn(){smkUpd();wlUpd();spxUpd();const b=$('#ba');if(!b)return;const on=autoOn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);}
 function autoTog(){if(S.auto){stopAuto();if(S.lis)toast('页面不跟了')}else{startAuto();if(S.lis)toast('页面跟着念诵走')}}
 function pinsLabel(e){const k=e.classList.contains('an')?'安住':'持咒',m=e.querySelector('em');return k+(m?' '+m.textContent:'')}
 function rPos(e){if(H())return e.offsetLeft;let y=0;while(e&&e!==PAGE){y+=e.offsetTop;e=e.offsetParent}return y}
@@ -3095,7 +3095,6 @@ function rsheet(){const t=S.set,{ord,hid,wd}=layOf(t),b=(k,v,l)=>`<button class=
  <div class="dbh"><span class="rl">显示</span><div class="pre">${Object.keys(PRESET).map(k=>`<button class="${pk===k?'on':''}" data-pre="${k}">${PRESET[k].n}</button>`).join('')}</div><i class="dsep"></i><div class="dts">${chip('wd','逐词',wd)}${chip('cc','对照',!!+t.cc&&wd,!wd)}</div></div>
  <div class="lcs" id="lcs">${cards}</div>
  <div class="rs1"><span class="rl">字号</span><div class="spd"><small class="a1">A</small><input type="range" min="0.8" max="1.6" step="0.05" value="${t.fs||1}" data-fs aria-label="字号"><small class="a2">A</small></div></div>
- <div class="rs1"><span class="rl">${H()?'翻页速度':'滚动速度'}</span><div class="spd"><small>慢</small><input type="range" min="1" max="10" step="0.5" value="${spv()}" data-aspv aria-label="速度"><small>快</small></div><button class="rc rate" data-rcy aria-label="念诵速度">念诵 ${rate}×</button></div>
  <div class="rs1">${S.s==='pecha'?`${LANDP()?`<span class="rl">翻页</span><button class="tgl v lk" disabled aria-label="翻页方式"><span>左右</span><i></i><span>上下</span></button><span class="lkn">横屏时上下滑</span>`:`<span class="rl">翻页</span><button class="tgl${t.vf?' v':''}" data-vft aria-label="翻页方式"><span>左右</span><i></i><span>上下</span></button>${t.vf?'':`<button class="tgl${PT()?' v':''}" data-ptt aria-label="左右翻用滑动还是点击"><span>滑动</span><i></i><span>点击</span></button>`}`}`:''}</div>
 `;$('#sheet').classList.add('show')}
 /* 翻页方式开关、字号滑杆（拖动时书页实时变，停手再存） */
@@ -3142,6 +3141,19 @@ document.addEventListener('input',e=>{const i=e.target.closest('[data-aspv]');if
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;const r=+b.dataset.rate;ls.set('rate',r);AU.playbackRate=r;rsheet()});
 /* 自动按钮第一次用时，在按钮上方冒一个 1 秒的小气泡说明（横竖各一次） */
 function autoTip(){const k='atip.'+(H()?'h':'v');if(ls.get(k,0))return;ls.set(k,1);const b=$('#ba');if(!b)return;const t=document.createElement('div');t.className='atip';t.textContent=H()?'自动翻页':'自动滚动';b.appendChild(t);setTimeout(()=>t.classList.add('out'),1100);setTimeout(()=>t.remove(),1500)}
+/* w 12-14：念诵速度、滚动速度做成经签上沿接出的浅色小圆弧签（#spx 里两个 .sxt），在听键/自动键正上方，点一下换一档 */
+const SXR=[1,1.25,1.5],SXA=[1,1.25,1.5,2];
+function spxUpd(){const tb=$('#tb');if(!tb||S.s!=='pecha')return;let x=$('#spx');if(!x){x=document.createElement('div');x.id='spx';x.innerHTML='<button class="sxt" data-sxt="r" aria-label="念诵速度"></button><button class="sxt" data-sxt="a" aria-label="滚动速度"></button>';tb.appendChild(x)}
+ const au=!!AU_ID||!!S.lis,at=autoOn(),r=x.querySelector('[data-sxt=r]'),a=x.querySelector('[data-sxt=a]');
+ r.hidden=!au;a.hidden=!at;r.textContent=(+AU.playbackRate||1)+'×';a.textContent=asx()+'×';a.setAttribute('aria-label',H()?'翻页速度':'滚动速度');
+ const tr=tb.getBoundingClientRect(),pos=(el,b)=>{if(b&&!el.hidden){const q=b.getBoundingClientRect();if(q.width)el.style.left=(q.left+q.width/2-tr.left-tb.clientLeft)+'px'}};pos(r,$('#bl'));pos(a,$('#ba'))}
+document.addEventListener('click',e=>{const t=e.target.closest('#spx [data-sxt]');if(!t)return;e.stopPropagation();
+ if(t.dataset.sxt==='r'){const v=SXR[(SXR.indexOf(+AU.playbackRate||1)+1)%SXR.length];ls.set('rate',v);AU.playbackRate=v;drawBar()}
+ else{const v=SXA[(SXA.indexOf(asx())+1)%SXA.length];ls.set('asx',v);spxUpd()}
+ t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump')},true);
+['pointerdown','click'].forEach(k=>document.addEventListener(k,e=>{if(e.target.closest('#spx'))e.stopPropagation()}));
+addEventListener('resize',()=>{if(S.s==='pecha')spxUpd()});
+{let c=APP.classList.contains('chrome');new MutationObserver(()=>{const n=APP.classList.contains('chrome');if(n!==c){c=n;if(n&&S.s==='pecha')requestAnimationFrame(()=>setTimeout(spxUpd,240))}}).observe(APP,{attributes:true,attributeFilter:['class']})}
 /* ===== 阅读页 END ===== */
 /* ---------- 风格切换 ---------- */
 const DEVS=['phone','mini','desk','pad'];
@@ -3541,7 +3553,7 @@ function qCloud(){const E=S.ced;const inM=!!(typeof Q!=='undefined'&&Q&&Q.in);co
   return `<p class="qnf"><b>没找到</b><small>「${esc(q)}」</small><i>试试这些</i></p><div class="qcw">${sg.map(id=>`<button class="qc t2 qsug${have.has(id)?' in':''}${isMantra(id)?' mz':''}" data-cba="${esc(id)}" style="--cl:${clOf(id)}"><b>${esc(T[id].zh)}</b>${meta(id)}</button>`).join('')}</div>`}{/* 放不下的不滑，按「换一批」轮着看 */const NA=ids.length,po=((S.cedPg||0)%NA+NA)%NA;ids=ids.slice(po).concat(ids.slice(0,po)).slice(0,qBig()?9999:60)/* w 12-13：电脑/iPad 字云是球，全部都放进去 */;qCloud.n=NA}
  const tier=i=>i<1?0:i<4?1:i<11?2:3;/* 搜索时也按当前结果的排名重排大小：最匹配的最大、放正中 */
  return `<div class="qcw">${ids.map((id,i)=>`<button class="qc t${tier(i)}${have.has(id)?' in':''}${isMantra(id)?' mz':''}" data-cba="${esc(id)}" style="--cl:${clOf(id)}"><b>${esc(T[id].zh)}</b>${meta(id)}</button>`).join('')}</div>`}
-const LRA_SVG=`<svg viewBox="0 0 22 64" class="c1"><path d="M4 4 L18 32 L4 60"/></svg><svg viewBox="0 0 22 64" class="c2"><path d="M5 6 L17 32 L5 58"/></svg><svg viewBox="0 0 22 64" class="c3"><path d="M2 4 L14 32 L2 60"/><path d="M8 4 L20 32 L8 60"/></svg><svg viewBox="0 0 22 64" class="c4"><path d="M3 2 L20 32 L3 62 L9 32 Z"/></svg><svg viewBox="0 0 22 64" class="c5"><path d="M4 4 L18 32 L4 60"/></svg><svg viewBox="0 0 40 18" class="v1"><path d="M3 9 H36"/><path d="M31 4.5 L36 9 L31 13.5"/></svg><svg viewBox="0 0 40 18" class="v2"><rect class="pp" x="1" y="1.5" width="38" height="15" rx="1"/><rect class="ln" x="3" y="3.5" width="34" height="11"/><path d="M11 9 H28"/><path d="M24.5 6 L28 9 L24.5 12"/></svg><svg viewBox="0 0 40 18" class="v3"><path class="pp" d="M1 1.5 H30 L38.5 9 L30 16.5 H1 Z"/><path class="ln" d="M3 3.5 H29.2 L35.5 9 L29.2 14.5 H3 Z"/><path d="M8 9 H26"/></svg><svg viewBox="0 0 40 18" class="v4"><path d="M2 7.6 H32.5 M2 10.4 H32.5"/><path d="M29 3.5 L37 9 L29 14.5"/></svg><svg viewBox="0 0 40 18" class="v5"><rect class="sl" x="9" y="0.5" width="22" height="17" rx="2"/><path class="wh" d="M14 9 H26"/><path class="wh" d="M22.5 5.5 L26 9 L22.5 12.5"/></svg>`;
+const LRA_SVG=`<svg viewBox="0 0 22 64" class="c1"><path d="M4 4 L18 32 L4 60"/></svg><svg viewBox="0 0 22 64" class="c2"><path d="M5 6 L17 32 L5 58"/></svg><svg viewBox="0 0 22 64" class="c3"><path d="M2 4 L14 32 L2 60"/><path d="M8 4 L20 32 L8 60"/></svg><svg viewBox="0 0 22 64" class="c4"><path d="M3 2 L20 32 L3 62 L9 32 Z"/></svg><svg viewBox="0 0 22 64" class="c5"><path d="M4 4 L18 32 L4 60"/></svg><svg viewBox="0 0 40 18" class="v1"><path d="M3 9 H36"/><path d="M31 4.5 L36 9 L31 13.5"/></svg><svg viewBox="0 0 40 18" class="v2"><rect class="pp" x="1" y="1.5" width="38" height="15" rx="1"/><rect class="ln" x="3" y="3.5" width="34" height="11"/><path d="M11 9 H28"/><path d="M24.5 6 L28 9 L24.5 12"/></svg><svg viewBox="0 0 40 18" class="v3"><path class="pp" d="M1 1.5 H30 L38.5 9 L30 16.5 H1 Z"/><path class="ln" d="M3 3.5 H29.2 L35.5 9 L29.2 14.5 H3 Z"/><path d="M8 9 H26"/></svg><svg viewBox="0 0 40 18" class="v4"><path d="M2 7.6 H32.5 M2 10.4 H32.5"/><path d="M29 3.5 L37 9 L29 14.5"/></svg><svg viewBox="0 0 40 18" class="v5"><rect class="sxl" x="9" y="0.5" width="22" height="17" rx="2"/><path class="wh" d="M14 9 H26"/><path class="wh" d="M22.5 5.5 L26 9 L22.5 12.5"/></svg>`;
 const LRA=`<span class="lra l">${LRA_SVG}</span><span class="lra r">${LRA_SVG}</span>`;
 
 /* 首页字云：用户一碰（拖/滚）就停掉粗折的提示动作 */
