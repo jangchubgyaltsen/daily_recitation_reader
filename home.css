@@ -141,10 +141,21 @@
  #app[data-s=pecha] .hside:has(>.wsw:not(.cgw))>.wkh>.zod{grid-row:1;grid-column:1;align-self:start;margin-top:22px}
  #app[data-s=pecha] .hside:has(>.wsw:not(.cgw))>.wsw{grid-row:1;grid-column:2;min-width:0}
  #app[data-s=pecha] .hside:has(>.wsw:not(.cgw))>.wkh>.wkt{grid-row:2;grid-column:1/-1;margin:2px 0 0;text-align:center;justify-self:center}
- #app[data-s=pecha] .hside:has(>.wsw:not(.cgw))>.wkh>.wkt:empty{display:none}
+ /* w 12-14：殊胜日那行平时也留着（空的），到殊胜日不会突然多一行把下面挤下去 */
+ #app[data-s=pecha] .hside:has(>.wsw:not(.cgw))>.wkh>.wkt{display:block;height:1.25em;line-height:1.25em;max-height:none;-webkit-line-clamp:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 }
 @container (min-width:600px) and (max-width:999.98px){
  /* iPad 竖屏：徽标、月份签、日子条、展开挨在一起居中，不再各自散开 */
  #app[data-s=pecha] .hside:has(>.wsw:not(.cgw)){grid-template-columns:auto auto;justify-content:center}
  #app[data-s=pecha] .hside:has(>.wsw:not(.cgw))>.wsw{width:calc(round(down,min(100cqw - 294px,598px),92px) + 74px)}
 }
+
+/* w 12-14：组合目录的「收起」只在目录范围里上下跟，不会滑出目录底边 */
+#app .kin>.wcxw{margin-bottom:0!important}
+#app .kin>.wcxw+*{margin-top:-88px}
+
+/* w 12-14：首页设置——早课、晚课两个下拉并排 */
+#pn .rw.slot2{display:flex;gap:12px;flex-wrap:wrap}
+#pn .slsel{flex:1 1 140px;display:flex;align-items:center;gap:8px;min-width:0}
+#pn .slsel>span{flex:none;color:#5a4630;opacity:.7;font-size:14px}
+#pn .slsel select{flex:1;min-width:0;height:40px;font:16px Kai,'Noto Serif SC',serif;color:inherit;background:#fffaf0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a6a3a' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px;border:1px solid #c9a55a;border-radius:10px;padding:0 32px 0 12px;-webkit-appearance:none;appearance:none}
