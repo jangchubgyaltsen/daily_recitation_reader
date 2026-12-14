@@ -1,11 +1,11 @@
 {
- "name": "藏汉课诵阅读器",
+ "name": "藏汉课诵",
  "short_name": "藏汉课诵",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#f6f3ee",
- "theme_color": "#7a1f1f",
+ "background_color": "#efe3c9",
+ "theme_color": "#7a2318",
  "icons": [
   {
    "src": "icon-180.png",

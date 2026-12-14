@@ -1,0 +1,96 @@
+/* 组合编辑页样式（编辑页线程负责）。index.html 之后加载。
+   断点：按 #app 容器宽度，手机 <600 照旧；≥600 再按宽高比分：宽≥高×1.15 = 左右两栏（.qw），否则上下排（.qtall，字云占上面四成）*/
+
+/* ---- 中宽 / 宽屏：左右两栏（#sheet 上的 .qw 由 JS 按 #app 宽度打上） ---- */
+#sheet.ced.qw .pn{--qaw:clamp(330px,31%,400px)}/* w 12-13：签弧栏收窄，字云往右铺，中间不空一条 */
+#sheet.ced.qw .qed{display:grid;grid-template-columns:minmax(0,1fr) var(--qaw);grid-template-rows:minmax(0,1fr);column-gap:0}
+#sheet.ced.qw .qhd{padding:0 22px}
+/* 左栏：寻经在上，字云铺满剩下的高度 */
+#sheet.ced.qw .qbot{grid-column:1;grid-row:1;order:0;display:flex;flex-direction:column;min-height:0;background:none!important;box-shadow:none!important;padding:0 6px 0 18px}
+#sheet.ced.qw .qbot .qqw{margin-top:0!important}
+#app #sheet.ced.qw .qbot .cvoid.qv:not(.qpw){flex:1;min-height:0;align-items:stretch;margin-top:8px;padding-bottom:calc(10px + var(--sab,0px))}
+#app #sheet.ced.qw .qbot .cvoid.qv .qcl{height:auto!important;--qch:auto;align-self:stretch}
+/* 右栏：签弧一整栏，跟手机上一样宽 */
+#sheet.ced.qw .qarc{grid-column:2;grid-row:1;margin-top:0;min-height:0}
+/* 超宽：整页内容最宽 1360，居中 */
+#sheet.ced.qwl .qed,#sheet.ced.qwl .qhd{width:100%;max-width:1360px;margin-inline:auto}
+
+/* ---- 有鼠标的设备：签能点的地方显示小手 ---- */
+@media (hover:hover) and (pointer:fine){
+ #sheet.ced .qcl .qc,#sheet.ced .qf{cursor:pointer}
+ #sheet.ced .qarc .qs .qsi{cursor:grab}
+ #sheet.ced .qarc .qs .qsi:active{cursor:grabbing}
+ #sheet.ced .qcl .qc:hover b{filter:brightness(1.06)}
+ #sheet.ced .qwh{cursor:ns-resize}
+}
+
+/* 两栏左栏太窄、整组放不下时字云签小一号（JS 加 .qsm），尽量不用横滑 */
+#app #sheet.ced .qcl.qsm .qc.t0 b{font-size:18.5px}
+#app #sheet.ced .qcl.qsm .qc.t1 b{font-size:16.5px}
+#app #sheet.ced .qcl.qsm .qc.t2 b{font-size:15px}
+#app #sheet.ced .qcl.qsm .qc.t3 b{font-size:14px}
+
+/* ---- w 12-13 ---- */
+/* 两栏：字云右边留一成空（长签不贴到栏边），字云底色往右慢慢化进纸色，不再一刀切成竖线 */
+#app #sheet.ced.qw .qbot .cvoid.qv:not(.qpw)>#qcl{margin-right:4%}
+#app:not([data-cg="0"]) #sheet.ced.qw .qbot .cvoid.qv:not(.qpw)::before{-webkit-mask:linear-gradient(180deg,transparent 0,rgba(0,0,0,.06) 9px,rgba(0,0,0,.22) 18px,rgba(0,0,0,.5) 26px,rgba(0,0,0,.8) 35px,#000 44px,#000 calc(100% - 44px),rgba(0,0,0,.8) calc(100% - 35px),rgba(0,0,0,.5) calc(100% - 26px),rgba(0,0,0,.22) calc(100% - 18px),rgba(0,0,0,.06) calc(100% - 9px),transparent 100%),linear-gradient(90deg,transparent 0,rgba(0,0,0,.35) 2%,#000 6%,#000 62%,rgba(0,0,0,.8) 74%,rgba(0,0,0,.5) 86%,rgba(0,0,0,.22) 95%,transparent 100%);-webkit-mask-composite:source-in;mask:linear-gradient(180deg,transparent 0,rgba(0,0,0,.06) 9px,rgba(0,0,0,.22) 18px,rgba(0,0,0,.5) 26px,rgba(0,0,0,.8) 35px,#000 44px,#000 calc(100% - 44px),rgba(0,0,0,.8) calc(100% - 35px),rgba(0,0,0,.5) calc(100% - 26px),rgba(0,0,0,.22) calc(100% - 18px),rgba(0,0,0,.06) calc(100% - 9px),transparent 100%),linear-gradient(90deg,transparent 0,rgba(0,0,0,.35) 2%,#000 6%,#000 62%,rgba(0,0,0,.8) 74%,rgba(0,0,0,.5) 86%,rgba(0,0,0,.22) 95%,transparent 100%);mask-composite:intersect}
+/* 大屏：安住不在字云旁单占一列，放字云右上角（字云右边留的那条空里），字云从左边开始 */
+#app #sheet.ced.qw .qbot .cvoid.qv:not(.qpw)>.qlr,#app #sheet.ced.qtall .qbot .cvoid.qv:not(.qpw)>.qlr{left:0}
+#app #sheet.ced.qw .qbot .cvoid.qv:not(.qpw)>#qcl,#app #sheet.ced.qtall .qbot .cvoid.qv:not(.qpw)>#qcl{margin-left:0}
+/* 大屏安住：字云右上角，横写 */
+#app #sheet.ced.qw .qbot .cvoid.qv .qpw,#app #sheet.ced.qtall .qbot .cvoid.qv .qpw{position:absolute;top:6px;right:8px;left:auto;bottom:auto;order:0;padding:0;margin:0;z-index:6}
+#app #sheet.ced.qw .qbot .cvoid.qv .qpw .qf,#app #sheet.ced.qtall .qbot .cvoid.qv .qpw .qf{writing-mode:horizontal-tb;width:auto;padding:7px 15px;font-size:16.5px;letter-spacing:.12em;text-indent:.12em;line-height:1.2}
+/* 竖的大屏：签弧上的签再大两成（行距 JS 里跟着加），往屏幕中间占 */
+#app #sheet.ced.qtall .qarc .qtags .qsi{scale:1.3;transform-origin:100% 50%}
+/* 电脑（有鼠标）宽屏：删除键挂在签本身的左边外侧，跟签一起放大、移动；正中那张或鼠标移上才显示。iPad 没鼠标，照旧拖去删 */
+#sheet.ced .qxd{display:none}
+@media (hover:hover) and (pointer:fine){
+ #sheet.ced.qw .qarc .qs .qsi .qxd{display:flex;position:absolute;right:calc(100% + 7px);top:50%;width:24px;height:24px;margin-top:-12px;align-items:center;justify-content:center;border:0;border-radius:50%;padding:0;background:rgba(179,38,30,.1);color:#b3261e;opacity:0;pointer-events:none;transition:opacity .18s,background .15s;cursor:pointer}
+ #sheet.ced.qw .qarc .qs .qxd svg{width:15px;height:15px}
+ #sheet.ced.qw .qarc .qs.on .qxd,#sheet.ced.qw .qarc .qs:hover .qxd{opacity:.85;pointer-events:auto}
+ #sheet.ced.qw .qarc .qs .qxd:hover{opacity:1;background:#b3261e;color:#fff}
+ #sheet.ced.qw .qarc.inopen .qs .qxd,#sheet.ced.qw .qarc.lifting .qs .qxd,#sheet.ced .qfly .qxd{display:none}
+}
+/* 字云里的咒（咒语、名号）：亮的纸色里透一点靛蓝，不压暗 */
+#app #sheet.ced .qcl .qc.mz{background:#f3f2f4;background:color-mix(in srgb,#3a5bb0 5%,#fbf6e9)}
+#app #sheet.ced .qcl .qc.mz::after{border-color:color-mix(in srgb,#2b3f73 45%,var(--cl))}
+#app #sheet.ced.qtall .qarc .qst{margin-top:-9px}
+/* 原型里选了「iPad」「手机」预览时，即使用电脑鼠标看也不放删除键（iPad 只拖动删） */
+[data-dev=pad] #sheet.ced .qxd,[data-dev=phone] #sheet.ced .qxd,[data-dev=mini] #sheet.ced .qxd{display:none!important}
+/* 展开一部：往右拖（删除）的卡孔里不显示绳，绳留在原处一根不断 */
+#app #sheet.ced .qin .qir.qmv .qiri::before{background:#d9c7a0}
+/* w 12-13：两栏时字云的纸色底一路化到签弧下面，签弧压在上面，中间不再空一条 */
+#app:not([data-cg="0"]) #sheet.ced.qw .qbot .cvoid.qv:not(.qpw)::before{right:calc(-1 * var(--qaw) - 6px)}
+#sheet.ced.qw .qbot{position:relative;z-index:0}
+#sheet.ced.qw .qarc{position:relative;z-index:1}
+#app #sheet.ced.qw .qarc::after,#app[data-ql] #sheet.ced.qw .qin::before{-webkit-mask:linear-gradient(90deg,transparent,#000 70px);mask:linear-gradient(90deg,transparent,#000 70px)}
+/* 电脑/iPad 字云平铺一大片：不横滑，拖动上下左右平移；四边淡出 */
+#app #sheet.ced #qcl.qpan{overflow:hidden;touch-action:none;cursor:grab;-webkit-mask:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent),linear-gradient(180deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)!important;-webkit-mask-composite:source-in!important;mask:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent),linear-gradient(180deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)!important;mask-composite:intersect!important}
+#app #sheet.ced #qcl.qpan.grab{cursor:grabbing}
+#app #sheet.ced #qcl.qpan .qcw{position:absolute;left:0;top:0;will-change:transform}
+#app #sheet.ced #qcl.qpan~.qlr{display:none}
+/* w 12-14：平铺字云不选中文字（鼠标拖时不变蓝） */
+#app #sheet.ced #qcl.qpan,#app #sheet.ced #qcl.qpan *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#app #sheet.ced #qcl.qpan .qc{-webkit-user-drag:none}
+/* 平铺字云四边粗折：同编辑页字云折角（11×32，粗笔 .55），只在那边还有签时亮 */
+#app #sheet.ced .qp4{position:absolute;pointer-events:none;z-index:5}
+#app #sheet.ced .qp4 i{position:absolute;display:flex;align-items:center;justify-content:center;width:22px;height:40px;opacity:0;transition:opacity .25s;pointer-events:none;cursor:pointer}
+#app #sheet.ced .qp4 i.show{opacity:1;pointer-events:auto}
+#app #sheet.ced .qp4 svg{width:11px;height:32px;fill:none;stroke:#8a2a1c;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.55;transition:opacity .15s}
+#app #sheet.ced .qp4 i:hover svg{opacity:.8}
+#app #sheet.ced .qp4 .l{left:2px;top:50%;margin-top:-20px}#app #sheet.ced .qp4 .l svg{transform:scaleX(-1)}
+#app #sheet.ced .qp4 .r{right:2px;top:50%;margin-top:-20px}
+#app #sheet.ced .qp4 .u{top:-7px;left:50%;margin-left:-11px;transform:rotate(-90deg)}
+#app #sheet.ced .qp4 .d{bottom:-7px;left:50%;margin-left:-11px;transform:rotate(90deg)}
+/* 两栏字云再往左收一成：右边留 14%，安住跟着在字云右上角 */
+#app #sheet.ced.qw .qbot .cvoid.qv:not(.qpw)>#qcl{margin-right:14%}
+#app #sheet.ced.qw .qbot .cvoid.qv .qpw{right:calc(14% + 4px)}
+/* 宽屏展开一部：「完成」放在右栏正中（列表下面），题签后的红旗不要 */
+#app #sheet.ced.qw .qfly .qdn.r{display:none}
+#app .qin .qinw{display:none}
+#app #sheet.ced.qw .qin .qinw{display:block;position:absolute;z-index:8;transform:translate(-50%,-50%);border:0;padding:8px 30px;background:#b3261e;color:#fff8ea;font:600 16px/1.2 Kai,serif;letter-spacing:.3em;text-indent:.3em;border-radius:3px;cursor:pointer;box-shadow:inset 0 0 0 3px #b3261e,inset 0 0 0 4px rgba(255,225,170,.55),0 3px 8px -3px rgba(80,20,0,.5);transition:filter .15s}
+#app #sheet.ced.qw .qin .qinw:hover{filter:brightness(1.08)}
+#app #sheet.ced.qw .qin .qinw:active{transform:translate(-50%,-50%) scale(.96)}
+/* w 12-14：按住平铺字云时底下纸色渐变被重画成一片平色 → 渐变层自己单独一层、字云隔离，按住不再引起重画 */
+#app #sheet.ced .qbot .cvoid.qv::before{transform:translateZ(0);will-change:transform;backface-visibility:hidden}
+#app #sheet.ced #qcl.qpan{isolation:isolate;transform:translateZ(0)}
