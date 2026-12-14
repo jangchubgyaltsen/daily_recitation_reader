@@ -24,7 +24,9 @@ const closers=[
 const layerOpen=()=>!!($('.cbm')||$('#app .crn')||$('#fbm.on')||$('#mkhost')||$('#sheet.show')||$('#kx')||($('#read')&&!$('#read').classList.contains('off')));
 
 let guard=false,lastExitTip=0;
-const arm=()=>{if(guard)return;history.pushState({feel:1},'');guard=true};
+/* w 12-14：iPhone/iPad 没有返回键，不垫历史——这样从屏幕左边往右划不会退回上一层（iOS 的边缘返回手势只在有历史时生效） */
+const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const arm=()=>{if(guard||iOS)return;history.pushState({feel:1},'');guard=true};
 addEventListener('popstate',()=>{
   guard=false;
   let did=false;for(const c of closers){try{if(c()){did=true;break}}catch(e){}}
