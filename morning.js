@@ -78,9 +78,15 @@ function render(){
 document.fonts?.addEventListener('loadingdone',()=>{if(scr)setTimeout(fitPages,30)});
 /* 提速（12-14）：fitPages 一次要逐步试 12 个缩放、每试一次整页重排；打开时会被叫 6–7 次（字体到、定时器、样式到、尺寸变）。
    页高、页宽、已载入字体、字号都没变时结果一定一样，直接跳过。 */
-function fitKey(pg,txs){const c=getComputedStyle(pg);let n=0;if(document.fonts)for(const f of document.fonts)if(f.status==='loaded')n++;return [pg.parentElement.clientHeight,pg.clientWidth,n,c?c.fontFamily+c.fontSize:''].join('|')}
-function fitPages(){if(!scr||scr.style.visibility==='hidden')return;/* 样式表还没到（扉页藏着）时量出来的都作废，等 ready() 再量 */scr.querySelectorAll('.pg').forEach(pg=>{if(!pg.querySelector('.stage')&&!pg.classList.contains('duo'))return;const txs=[...pg.querySelectorAll('.tx'),...pg.querySelectorAll('.vz.tl')],Z=z=>txs.forEach(t=>t.style.zoom=z);const fk=fitKey(pg,txs);if(pg._fk===fk)return;pg._fk=fk;Z(1);const PH=pg.parentElement.clientHeight;
- if(pg.offsetHeight<=PH+1)return;let lo=.3,hi=1;for(let k=0;k<12;k++){const m=(lo+hi)/2;Z(m);if(pg.offsetHeight<=PH+1)lo=m;else hi=m}Z((Math.floor(lo*1000)/1000-.004).toFixed(3))})}
+function fitKey(pg,txs){const c=getComputedStyle(pg);let n=0;if(document.fonts&&document.fonts.check){/* 12-14 第四轮：只看这一页用到的字有没有到齐（文楷切成 8 片后，首页的字一片片到也会让「已载入字体数」变，扉页就白白重量好几轮） */if(!pg._ff){const fs=new Set([c.fontFamily]);pg.querySelectorAll('*').forEach(e=>fs.add(getComputedStyle(e).fontFamily));pg._ff=[...fs];pg._tt=pg.textContent}n=pg._ff.map(ff=>{try{return document.fonts.check('16px '+ff,pg._tt)?1:0}catch(e){return 'x'}}).join('')}else if(document.fonts)for(const f of document.fonts)if(f.status==='loaded')n++;return [pg.parentElement.clientHeight,pg.clientWidth,n,c?c.fontFamily+c.fontSize:''].join('|')}
+/* 12-14 第四轮：咒轮那几页在扉页下面好几屏，开机先不量；离看得见不到两屏时才量（往下滑、▶ 自动翻页都会先量好），其余趁手机空闲一页一页量 */
+let fitIdle=0;const fitNear=pg=>{const P=pg.closest('.pages');if(!P)return true;const r=pg.getBoundingClientRect(),q=P.getBoundingClientRect();return r.top-q.top<P.clientHeight*2.2&&r.bottom-q.top>-P.clientHeight};
+const fitLater=()=>{if(fitIdle)return;const ri=window.requestIdleCallback||(f=>setTimeout(f,300));fitIdle=1;ri(()=>{fitIdle=0;if(!scr)return;const pg=[...scr.querySelectorAll('.pg')].find(x=>x._fitPend);if(pg)fitPages(pg)},{timeout:3000})};
+function fitPages(only){if(!scr||scr.style.visibility==='hidden')return;let pend=0;/* 样式表还没到（扉页藏着）时量出来的都作废，等 ready() 再量 */
+ /* 提速（12-14 第四轮）：几页一起二分——每一步先把所有页的缩放都设好，再一起量高度，一次重排量完所有页（原来一页一页量，每页 12 次重排）；结果跟原来逐页量完全一样 */
+ const L=[];scr.querySelectorAll('.pg').forEach(pg=>{if(!pg.querySelector('.stage')&&!pg.classList.contains('duo'))return;const txs=[...pg.querySelectorAll('.tx'),...pg.querySelectorAll('.vz.tl')];if(only&&only.nodeType&&pg!==only){if(pg._fitPend)pend=1;return}const fk=fitKey(pg,txs);if(pg._fk===fk){pg._fitPend=0;return}if(!(only&&only.nodeType)&&!fitNear(pg)){pg._fitPend=1;pend=1;return}pg._fitPend=0;pg._fk=fk;L.push({pg,Z:z=>txs.forEach(t=>t.style.zoom=z)})});if(pend)fitLater();if(!L.length)return;
+ L.forEach(o=>o.Z(1));L.forEach(o=>{o.PH=o.pg.parentElement.clientHeight});const A=L.filter(o=>o.pg.offsetHeight>o.PH+1);if(!A.length)return;A.forEach(o=>{o.lo=.3;o.hi=1});
+ for(let k=0;k<12;k++){A.forEach(o=>{o.m=(o.lo+o.hi)/2;o.Z(o.m)});A.forEach(o=>{if(o.pg.offsetHeight<=o.PH+1)o.lo=o.m;else o.hi=o.m})}A.forEach(o=>o.Z((Math.floor(o.lo*1000)/1000-.004).toFixed(3)))}
 function stars(W,H){let h='';const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(7);
  for(let i=0;i<Math.round(W*H/900);i++){const r=rnd()*1.1+.25,x=(rnd()*W).toFixed(1),y=(rnd()*H).toFixed(1),o=(.25+rnd()*.6).toFixed(2);h+=`<circle cx="${x}" cy="${y}" r="${r.toFixed(2)}" fill="#fff" opacity="${o}"/>`;if(rnd()<.12)h+=`<circle cx="${x}" cy="${y}" r="${(3+rnd()*5).toFixed(1)}" fill="url(#sg)"/>`}
  return `<svg class="sky" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><radialGradient id="sg"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#cfd6ff" stop-opacity=".45"/><stop offset="1" stop-color="#8f9cff" stop-opacity="0"/></radialGradient></defs>${h}</svg>`}
@@ -193,7 +199,7 @@ function bind(){
  const upd=()=>{let c=0;[...pg.children].forEach((x,j)=>{if(x.offsetTop<=pg.scrollTop+pg.clientHeight*.35)c=j});if(pg.scrollTop+pg.clientHeight>=pg.scrollHeight-2)c=pg.children.length-1;if(c!==cur){const em=scr.querySelectorAll('.pg')[cur]?.querySelector('.nm em');if(em&&!L[cur].k)em.textContent='×'+reps(L[cur]);cur=c;play.t=0}
   scr.querySelectorAll('.pgd i').forEach((d,j)=>d.classList.toggle('on',j===cur));
   const rp=scr.querySelector('.rp i');if(rp&&!play.on)rp.style.width='0'};
- pg.onscroll=upd;upd();
+ let fq=0;pg.onscroll=()=>{upd();if(!fq)fq=requestAnimationFrame(()=>{fq=0;fitPages()})};upd();
  scr.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
   if(a==='play'){play.on=!play.on;b.innerHTML=PIC(play.on);b.classList.toggle('ing',play.on);b.setAttribute('aria-label',play.on?'暂停':'播放');scr.querySelector('.cover').classList.toggle('playing',play.on);if(play.on&&cur===L.length-1&&play.t>0)play.t=0;return}
   const read=a==='ok';stop();
