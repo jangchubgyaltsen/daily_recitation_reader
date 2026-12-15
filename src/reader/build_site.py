@@ -107,7 +107,7 @@ html,body{background:#efe3c9}
 </body>''', 1)
     # 预览栏、方案页、变体开关代码、走不到的分支、没人调用的函数（strip_preview.py / strip.js）
     import strip_preview
-    s = strip_preview.strip(s, ''.join(rd(f'{ST}/{f}') for f in ['morning.js', 'feedback.js', 'feel.js']) + rd(f'{PR}/zl.js'))
+    s = strip_preview.strip(s, ''.join(rd(f'{ST}/{f}') for f in ['morning.js', 'feedback.js', 'feel.js', 'backup.js', 'search.js']) + rd(f'{PR}/zl.js'))
     assert 'fonts.googleapis' not in s and 'PREVIEW_DATE' not in s 
     return s
 
@@ -130,7 +130,7 @@ def main():
 
     write('index.html', build_html())
     for f in ['reader.css', 'home.css', 'editor.css', 'gate.css', 'feel.css', 'morning.css',
-              'feedback.js', 'feel.js', 'morning.js']:
+              'feedback.js', 'feel.js', 'morning.js', 'backup.js', 'search.js']:
         put(f'{ST}/{f}', f)
     put(f'{PR}/zl.js', 'zl.js')
     put(f'{PR}/index.json', 'index.json')
