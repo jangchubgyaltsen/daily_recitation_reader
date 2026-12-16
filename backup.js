@@ -1,6 +1,7 @@
 /* 备份导出导入（上线线程 12-15；w 12-14 定要做）
    设置面板（#pn，标题「设置」）里「意见反馈」上面自动插一行「备份」：导出 / 导入。不改 sheet()。
    导出：localStorage 里 kt1.* 全部（反馈队列 kt1.fb.* 除外）存成一个 json 文件；手机能分享文件就弹分享（可存到「文件」、微信等），否则直接下载。
+   注意：#app 本身带 data-bk（经函样式），所以按钮用 data-bkx，否则设置面板里点什么都会弹出选文件（12-16 用户反馈）。
    导入：选 json 文件 → 确认框 → 用备份替换现在的 kt1.*（反馈的除外）→ 重新载入。 */
 (()=>{
 const P='kt1.',SKIP='kt1.fb.';
@@ -24,10 +25,10 @@ m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')});
 const fi=document.createElement('input');fi.type='file';fi.accept='.json,application/json,text/plain';fi.style.display='none';app.appendChild(fi);
 
 function addRow(){if(pn.querySelector('.bkrw'))return;const hd=pn.querySelector('.hd b');if(!hd||hd.textContent.trim()!=='设置')return;
- const r=document.createElement('div');r.className='rw bkrw';r.innerHTML='<span>备份</span><div class="sg"><button type="button" data-bk="x">导出</button><button type="button" data-bk="i">导入</button></div>';
+ const r=document.createElement('div');r.className='rw bkrw';r.innerHTML='<span>备份</span><div class="sg"><button type="button" data-bkx="x">导出</button><button type="button" data-bkx="i">导入</button></div>';
  const fb=pn.querySelector('.fbrw');fb?pn.insertBefore(r,fb):pn.appendChild(r)}
 new MutationObserver(addRow).observe(pn,{childList:true});addRow();
-pn.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;e.stopPropagation();b.dataset.bk==='x'?exp():fi.click()},true);
+pn.addEventListener('click',e=>{const b=e.target.closest('button[data-bkx]');if(!b||!pn.contains(b))return;e.stopPropagation();b.dataset.bkx==='x'?exp():fi.click()},true);
 
 const mine=k=>k&&k.startsWith(P)&&!k.startsWith(SKIP);
 function dump(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(mine(k))d[k]=localStorage.getItem(k)}return d}
