@@ -1,7 +1,7 @@
 /* 早课扉页（线程「设计每天开启时的早课小卡」12-13 定稿；源 redesign/morning/，由 build_shared.py 生成，别直接改这里）
    每天第一次打开（凌晨 3 点算新一天）在 #app 上盖一层扉页：发心 → 观想 → 偈颂 → 元音/辅音/缘起咒轮（宽屏三咒并排一页）→ 百字明 ×21，上下滑；
    ▶ 按遍数自动往下翻；「我已读过」记 localStorage mk.read，当天不再出现。
-   用 Shadow DOM 跟经函原型的样式完全隔开；样式在 morning.css。设置面板最下面加一行「早课扉页 · 再看一次」。 */
+   用 Shadow DOM 跟经函原型的样式完全隔开；样式在 morning.css。设置面板最下面加一行「语加持 · 再看一次」（w 12-17：不叫扉页）。组合里的「语加持」(speech-blessing) 也用 open({onDone}) 打开这套咒轮页。 */
 (function(){
 const SL1=[['spd','转一圈',6,60,1,36,'秒'],['tilt','倾斜',.18,.7,.01,.34,''],['sh','咒轮区高',200,460,10,250,'px'],['sh3','百字明咒轮区高',240,460,10,340,'px'],['lfs','咒轮字号',70,200,5,180,'%']];
 const SL2=[['bos','藏文字号',14,28,.5,19,'px'],['phs','音译字号',11,18,.5,13,'px'],['ut','翻走动画',.2,1.2,.05,.6,'秒'],['acl','播放演示加速',1,30,1,10,'×']];
@@ -204,17 +204,18 @@ function bind(){
   if(a==='play'){play.on=!play.on;b.innerHTML=PIC(play.on);b.classList.toggle('ing',play.on);b.setAttribute('aria-label',play.on?'暂停':'播放');scr.querySelector('.cover').classList.toggle('playing',play.on);if(play.on&&cur===L.length-1&&play.t>0)play.t=0;return}
   const read=a==='ok';stop();
   if(read)try{localStorage.setItem('mk.read',key())}catch(e){}
-  scr.querySelector('.cover').classList.add('out');setTimeout(close,S.ut*1000);
+  scr.querySelector('.cover').classList.add('out');setTimeout(()=>{const f=read?onDone:null;close();if(f)f()},S.ut*1000);
   if(!read)toast('下次打开还会出现')});
  scr.querySelectorAll('.tx[data-i]').forEach(el=>el.onclick=e=>{if(S.cnt!=='1'||play.on)return;const i=el.dataset.i,n=+el.dataset.n;
   cntv[i]=Math.min(n,(cntv[i]||0)+1);paintDots();if(cntv[i]===n)setTimeout(()=>go(cur+1),400)});}
 function vars(){const R=scr.style;R.setProperty('--bos',S.bos+'px');R.setProperty('--phs',S.phs+'px');R.setProperty('--ut',S.ut+'s');R.setProperty('--sh',S.sh+'px');R.setProperty('--sh3',S.sh3+'px')}
-let ro=null,lastW3=null;
-function close(){unpre();if(!host)return;stop();if(raf){cancelAnimationFrame(raf);raf=0}ro?.disconnect();ro=null;io?.disconnect();io=null;host?.remove();host=root=scr=null;stages=[]}
+let ro=null,lastW3=null,onDone=null;
+function close(){unpre();onDone=null;if(!host)return;stop();if(raf){cancelAnimationFrame(raf);raf=0}ro?.disconnect();ro=null;io?.disconnect();io=null;host?.remove();host=root=scr=null;stages=[]}
 /* 闪动修（首页线程 12-14）：Shadow DOM 里的 <link> 是异步载入的，样式到之前扉页是没样式的字、底下首页透出来。
    样式没到时扉页先铺一层纸色、内容先藏着；第一次载入后把样式文字记下来，之后再打开（设置里「再看一次」）直接同步套上，不再闪 */
 let CSS=null;const unpre=()=>document.documentElement.classList.remove('mkpre');
-function open(){const app=document.getElementById('app');if(!app||host){unpre();return}
+/* open({onDone}) ：组合里的「语加持」点开时用，读完（我已读过）后回调接着念下一部（w 12-17） */
+function open(o){const app=document.getElementById('app');if(!app||host){unpre();return}onDone=o&&o.onDone||null;
  host=document.createElement('div');host.id='mkhost';host.style.cssText='position:absolute;inset:0;z-index:2147483000';
  root=host.attachShadow({mode:'open'});
  if(CSS!=null){const st=document.createElement('style');st.textContent=CSS;root.appendChild(st)}
@@ -228,12 +229,12 @@ function open(){const app=document.getElementById('app');if(!app||host){unpre();
 self.mkMorning={open,close,seen,reset:()=>{try{localStorage.removeItem('mk.read')}catch(e){}}};
 const pn=document.getElementById('pn');
 function addRow(){if(!pn||pn.querySelector('.mkrw'))return;const hd=pn.querySelector('.hd b');if(!hd||hd.textContent.trim()!=='设置')return;
- const r=document.createElement('div');r.className='rw mkrw';r.innerHTML='<span>早课扉页</span><div class="sg"><button type="button">再看一次</button></div>';
+ const r=document.createElement('div');r.className='rw mkrw';r.innerHTML='<span>语加持</span><div class="sg"><button type="button">再看一次</button></div>';
  r.querySelector('button').onclick=()=>open();
  const fb=pn.querySelector('.fbrw');fb?pn.insertBefore(r,fb):pn.appendChild(r)}
 if(pn){new MutationObserver(addRow).observe(pn,{childList:true});addRow()}
 // 原型顶栏加「↺ 扉页」：清掉今天读过的记号并马上打开（w 12-13，演示用，正式版删）
-const sw=document.getElementById('sw');if(sw&&!document.getElementById('mkrst')){const b=document.createElement('button');b.id='mkrst';b.type='button';b.textContent='↺ 扉页';b.style.cssText='flex:none;background:none;border:1px solid #6a625a;color:#e8dcc4;border-radius:16px;padding:5px 12px;font-size:13px;cursor:pointer;margin-left:8px;white-space:nowrap';b.title='重新显示早课扉页';b.onclick=()=>{try{localStorage.removeItem('mk.read')}catch(e){}close();open()};const rot=document.getElementById('rot');rot?sw.insertBefore(b,rot):sw.appendChild(b)}
+const sw=document.getElementById('sw');if(sw&&!document.getElementById('mkrst')){const b=document.createElement('button');b.id='mkrst';b.type='button';b.textContent='↺ 语加持';b.style.cssText='flex:none;background:none;border:1px solid #6a625a;color:#e8dcc4;border-radius:16px;padding:5px 12px;font-size:13px;cursor:pointer;margin-left:8px;white-space:nowrap';b.title='重新显示早课扉页';b.onclick=()=>{try{localStorage.removeItem('mk.read')}catch(e){}close();open()};const rot=document.getElementById('rot');rot?sw.insertBefore(b,rot):sw.appendChild(b)}
 const go0=()=>{if(!seen())open();else unpre()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go0);else go0();
 })();
