@@ -28,7 +28,7 @@ function addRow(){if(pn.querySelector('.bkrw'))return;const hd=pn.querySelector(
  const r=document.createElement('div');r.className='rw bkrw';r.innerHTML='<span>备份</span><div class="sg"><button type="button" data-bkx="x">导出</button><button type="button" data-bkx="i">导入</button></div>';
  const fb=pn.querySelector('.fbrw');fb?pn.insertBefore(r,fb):pn.appendChild(r)}
 new MutationObserver(addRow).observe(pn,{childList:true});addRow();
-pn.addEventListener('click',e=>{const b=e.target.closest('button[data-bkx]');if(!b||!pn.contains(b))return;e.stopPropagation();b.dataset.bkx==='x'?exp():fi.click()},true);
+pn.addEventListener('click',e=>{const b=e.target.closest('button[data-bkx]');if(!b||!pn.contains(b)||!b.closest('.bkrw'))return;/* 只认设置面板「备份」那行（12-19：原型里旧版按 [data-bk] 找，#app 自带 data-bk，编辑页点完成等都弹选文件） */e.stopPropagation();b.dataset.bkx==='x'?exp():fi.click()},true);
 
 const mine=k=>k&&k.startsWith(P)&&!k.startsWith(SKIP);
 function dump(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(mine(k))d[k]=localStorage.getItem(k)}return d}

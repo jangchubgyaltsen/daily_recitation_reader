@@ -31,7 +31,7 @@ const pn=document.getElementById('pn');
 function addRow(){if(!pn||pn.querySelector('.fbrw'))return;const hd=pn.querySelector('.hd b');if(!hd||hd.textContent.trim()!=='设置')return;
  const r=document.createElement('div');r.className='rw fbrw';r.innerHTML='<span>意见反馈</span><div class="sg"><button type="button" data-fb="1">写反馈</button></div>';pn.appendChild(r)}
 if(pn){new MutationObserver(addRow).observe(pn,{childList:true});addRow();
- pn.addEventListener('click',e=>{if(e.target.closest('[data-fb]')){e.stopPropagation();openM()}},true)}
+ pn.addEventListener('click',e=>{const b=e.target.closest('button[data-fb]');if(b&&pn.contains(b)&&b.closest('.fbrw')){e.stopPropagation();openM()}},true)}/* 只认设置面板「意见反馈」那行的按钮，别的面板（编辑页等）点什么都不管 */
 /* 附带信息 */
 function info(){const o={ver:VER,uid,time:new Date().toLocaleString('zh-CN',{hour12:false})};
  try{const rd=document.getElementById('read');
