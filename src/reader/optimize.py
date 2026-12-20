@@ -104,13 +104,24 @@ def kai_chunks(out, texts):
         log('没有 fontTools（pip install fonttools brotli），文楷不切片')
         return None
     src = os.path.join(out, 'fonts', 'WenKai.woff2')
-    cmap = sorted(TTFont(src).getBestCmap())
     freq = collections.Counter()
     for f in glob.glob(os.path.join(out, 'r', '*.json')):
         freq.update(open(f, encoding='utf8').read())
     for t in texts:  # 界面上的字（目录、按钮、扉页、藏历）权重大，尽量落在前几片
         for ch in t:
             freq[ch] += 50
+    cmap = sorted(TTFont(src).getBestCmap())
+    # 12-20 用户反馈「有的字字体不一」：原型带的 WenKai.woff2 是 12 月初的子集，后来新加篇目里的字（约 180 个）不在里面，落到系统字体。
+    # 有原始 TTF 就把缺的字另切一片补上（同名 Kai、unicode-range 分开）。原始 TTF 的 format 4 cmap 坏了 fontTools 读不了，
+    # cmapfix.ttf 是只留 format 12 再补一张 format 4 的副本。整个换成原始字体切会大 80%（字形版本不同），所以只补缺的。
+    full = os.environ.get('KAI_TTF', '/mnt/project-files/app/fonts/src/LXGWWenKai-Regular.cmapfix.ttf')
+    extra = []
+    if os.path.exists(full):
+        used = set()
+        for fp in glob.glob(os.path.join(out, 'r', '*.json')) + [os.path.join(out, 'index.json')]:
+            used.update(ord(c) for c in open(fp, encoding='utf8').read())
+        extra = sorted((used - set(cmap)) & set(TTFont(full).getBestCmap()))
+        log('文楷补字：原型子集缺', len(extra), '个，从原始字体另切一片')
     order = sorted(cmap, key=lambda u: (-freq[chr(u)], u))
     n = (len(order) + KAI_CHUNKS - 1) // KAI_CHUNKS
     faces, files = [], []
@@ -132,7 +143,18 @@ def kai_chunks(out, texts):
         files.append(rel)
         rng = ','.join('U+%X' % u for u in part)
         faces.append("@font-face{font-family:Kai;src:url(%s) format('woff2');font-display:swap;unicode-range:%s}" % (rel, rng))
-    os.remove(src)
+    if extra:
+        o = subset.Options()
+        o.flavor = 'woff2'
+        f = TTFont(full)
+        s = subset.Subsetter(o)
+        s.populate(unicodes=extra)
+        s.subset(f)
+        rel = 'fonts/kai-x.woff2'
+        f.save(os.path.join(out, rel))
+        files.append(rel)
+        faces.append("@font-face{font-family:Kai;src:url(%s) format('woff2');font-display:swap;unicode-range:%s}" % (rel, ','.join('U+%X' % u for u in extra)))
+    os.remove(os.path.join(out, 'fonts', 'WenKai.woff2'))
     return faces, files
 
 
