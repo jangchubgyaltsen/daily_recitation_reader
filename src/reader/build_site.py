@@ -97,6 +97,14 @@ html,body{background:#efe3c9}
              "{const u=ls.get('used',{});u[key]=Date.now();ls.set('used',u);const c=ls.get('cnt',{}),t0=Date.now()-30*864e5;c[key]=[...(c[key]||[]).filter(t=>t>t0),Date.now()].slice(-200);ls.set('cnt',c)}",
              'cnt')
 
+    # 一部多个录音版本（藏文/汉文），每句按当前版本取时间（data-tv）
+    dt = '${l.t!=null?` data-t="${l.t}"`:\'\'}'
+    if s.count(dt) != 3:
+        raise SystemExit(f'[tv] data-t 期望 3 处，实际 {s.count(dt)}')
+    s = s.replace(dt, dt + '${l.tv?` data-tv="${l.tv.map(x=>x==null?\'\':x).join(\'|\')}"`:\'\'}')
+    s = sub1(s, "function tsOf(rit){if(rit._ts)return rit._ts;const L=[...rit.querySelectorAll('.ln')],ts=L.map(l=>l.dataset.t!=null&&l.dataset.t!==''&&isFinite(+l.dataset.t)?+l.dataset.t:null)",
+             "function tsOf(rit){const id=rit.dataset.id,vj=AU_ID===id?(+AU.dataset.v||0):Math.max(0,verFor(id));if(rit._ts&&rit._tsj===vj)return rit._ts;rit._tsj=vj;const L=[...rit.querySelectorAll('.ln')],ts=L.map(l=>{const x=l.dataset.tv!=null?l.dataset.tv.split('|')[vj]:l.dataset.t;return x!=null&&x!==''&&isFinite(+x)?+x:null})", 'tsOf')
+
     # 老用户数据迁移（旧版全存在 localStorage 'reader'），放在主程序之前
     mig = rd(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'migrate.js'))
     s = sub1(s, '<script src="zl.js"></script>', '<script>' + mig + '</script>\n<script src="zl.js"></script>', 'mig')
@@ -110,6 +118,44 @@ html,body{background:#efe3c9}
     s = strip_preview.strip(s, ''.join(rd(f'{ST}/{f}') for f in ['morning.js', 'feedback.js', 'feel.js', 'backup.js', 'search.js']) + rd(f'{PR}/zl.js'))
     assert 'fonts.googleapis' not in s and 'PREVIEW_DATE' not in s 
     return s
+
+
+def add_recordings(put):
+    """12-28 网上收录的喇荣念诵（redesign/proto/rec/：剪好的 mp3 + rec.json 逐句时间）。
+    一部可有几个版本（原有录音在前，再藏文、汉文），每句 tv=[各版本句首秒数]，t 仍是第一个版本的。
+    这些录音不进离线预存名单，听过才存。"""
+    rp = PR + '/rec/rec.json'
+    if not os.path.exists(rp):
+        return
+    rec = json.load(open(rp, encoding='utf8'))
+    idx_p = os.path.join(OUT, 'index.json')
+    idx = json.load(open(idx_p, encoding='utf8'))
+    items = {x['id']: x for x in idx['items']}
+    for aid, vs in rec.items():
+        rp2 = os.path.join(OUT, 'r', aid + '.json')
+        if not os.path.exists(rp2):
+            continue
+        r = json.load(open(rp2, encoding='utf8'))
+        lines = [l for s in r['sections'] for l in s['lines']]
+        vers = []
+        if r.get('audio'):
+            who = re.sub(r'^.*[：:]\s*', '', r.get('credit') or '') or '念诵'
+            vers.append({'src': r['audio'], 'who': who, 't': {l['id']: l.get('t') for l in lines}, 'dur': r.get('dur')})
+        for v in vs:
+            put(f'{PR}/rec/' + v['src'].split('/')[-1], v['src'])
+            vers.append(v)
+        r['audios'] = [{'src': v['src'], 'who': v['who']} for v in vers]
+        r['audio'] = vers[0]['src']
+        r['dur'] = r.get('dur') or vers[0]['dur']
+        for l in lines:
+            tv = [v['t'].get(l['id']) for v in vers]
+            l['tv'] = tv
+            l['t'] = tv[0]
+        open(rp2, 'w', encoding='utf8').write(json.dumps(r, ensure_ascii=False, separators=(',', ':')))
+        if aid in items:
+            items[aid]['audio'] = True
+            items[aid]['dur'] = items[aid].get('dur') or r['dur']
+    open(idx_p, 'w', encoding='utf8').write(json.dumps(idx, ensure_ascii=False, separators=(',', ':')))
 
 
 def main():
@@ -137,6 +183,7 @@ def main():
     for f in sorted(os.listdir(PR + '/r')):
         src = f'{ST}/r/{f}' if os.path.exists(f'{ST}/r/{f}') else f'{PR}/r/{f}'
         put(src, 'r/' + f)
+    add_recordings(put)
     audio = []
     for f in sorted(os.listdir(PR + '/assets')):
         if f.endswith('.mp3'):
