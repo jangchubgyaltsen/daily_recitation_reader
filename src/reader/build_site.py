@@ -105,6 +105,12 @@ html,body{background:#efe3c9}
     s = sub1(s, "function tsOf(rit){if(rit._ts)return rit._ts;const L=[...rit.querySelectorAll('.ln')],ts=L.map(l=>l.dataset.t!=null&&l.dataset.t!==''&&isFinite(+l.dataset.t)?+l.dataset.t:null)",
              "function tsOf(rit){const id=rit.dataset.id,vj=AU_ID===id?(+AU.dataset.v||0):Math.max(0,verFor(id));if(rit._ts&&rit._tsj===vj)return rit._ts;rit._tsj=vj;const L=[...rit.querySelectorAll('.ln')],ts=L.map(l=>{const x=l.dataset.tv!=null?l.dataset.tv.split('|')[vj]:l.dataset.t;return x!=null&&x!==''&&isFinite(+x)?+x:null})", 'tsOf')
 
+    # 只有汉文的长行（如长寿经经文）：整段折行显示，不压成一行（2026-12-28）
+    s = sub1(s, 'if(!l.syl||!l.syl.length)return `<div class="ln${LG}"', 'if(!l.syl||!l.syl.length)return `<div class="ln${LG}${!l.bo&&l.zh?\' prz\':\'\'}"', 'prz')
+    s = sub1(s, '</head>', '<style>#app #read .ln.prz{display:block!important}#app #read .ln.prz>.wr{display:none!important}'
+             '#app #read .ln.prz>.zh{--q:1!important;white-space:normal!important;text-wrap:wrap!important;overflow:visible!important;'
+             'text-align:left!important;max-width:36em!important;margin:0 auto!important;line-height:1.7}</style>\n</head>', 'przcss')
+
     # 老用户数据迁移（旧版全存在 localStorage 'reader'），放在主程序之前
     mig = rd(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'migrate.js'))
     s = sub1(s, '<script src="zl.js"></script>', '<script>' + mig + '</script>\n<script src="zl.js"></script>', 'mig')
